@@ -4,7 +4,7 @@ class TemplatesArchivedController < ApplicationController
   load_and_authorize_resource :template, parent: false
 
   def index
-    @templates = @templates.where.not(archived_at: nil)
+    @templates = @templates.where.not(archived_at: nil).without_erp_submissions
                            .preload(:author, :template_accesses, folder: :parent_folder)
                            .order(id: :desc)
 

@@ -43,6 +43,9 @@ describe 'POST /api/submissions/pdf' do
     expect(body).to be_an(Array)
     expect(body.size).to eq(2)
     expect(body.first['embed_src']).to include('/s/')
+    template = Template.order(:id).last
+    expect(template.archived_at).to be_present
+    expect(template.external_id).to eq(Template::ERP_SUBMISSION_EXTERNAL_ID)
   end
 
   it 'accepte le jeton d’intégration de compte' do

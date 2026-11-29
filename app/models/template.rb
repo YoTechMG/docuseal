@@ -40,6 +40,14 @@
 #
 class Template < ApplicationRecord
   DEFAULT_SUBMITTER_NAME = 'First Party'
+  ERP_SUBMISSION_EXTERNAL_ID = 'yotech-erp'
+
+  scope :active, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil) }
+  scope :without_erp_submissions, lambda {
+    where('templates.external_id IS DISTINCT FROM ?', ERP_SUBMISSION_EXTERNAL_ID)
+      .where("NOT (templates.source = 'api' AND templates.archived_at IS NOT NULL)")
+  }
 
   belongs_to :author, class_name: 'User'
   belongs_to :account
@@ -77,9 +85,6 @@ class Template < ApplicationRecord
   has_many :schema_dynamic_documents, lambda { |e|
     where(uuid: e.schema.select { |item| item['dynamic'] }.pluck('attachment_uuid'))
   }, class_name: 'DynamicDocument', dependent: :destroy, inverse_of: :template
-
-  scope :active, -> { where(archived_at: nil) }
-  scope :archived, -> { where.not(archived_at: nil) }
 
   scope :select_for_list, -> { select(:id, :name, :author_id, :account_id, :created_at, :archived_at, :folder_id) }
 

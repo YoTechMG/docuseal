@@ -66,6 +66,8 @@ module Submissions
         folder: user.account.default_template_folder,
         name: params[:name].presence || 'Document',
         source: :api,
+        external_id: Template::ERP_SUBMISSION_EXTERNAL_ID,
+        archived_at: Time.current,
         shared_link: false,
         fields: [],
         schema: [],
