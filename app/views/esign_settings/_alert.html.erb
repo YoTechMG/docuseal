@@ -1,0 +1,10 @@
+<% if @esign_certificate_provisioned %>
+  <div class="alert alert-info mb-4 text-sm">
+    <span>Un certificat de signature <strong>YoTech</strong> a été généré automatiquement pour ce compte. Vous pouvez le remplacer par votre propre certificat (.p12 / .pfx).</span>
+  </div>
+<% end %>
+<% if @pkcs_list.blank? %>
+  <div class="alert alert-warning mb-4 text-sm">
+    <span>Aucun certificat utilisable n’est chargé. Rechargez la page ou importez un certificat.</span>
+  </div>
+<% end %>

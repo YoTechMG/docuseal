@@ -101,7 +101,12 @@
               </td>
             </tr>
           <% end %>
-          <% unless Docuseal.multitenant? %>
+          <% if @pkcs_list.blank? %>
+            <tr>
+              <td colspan="4" class="text-center text-base-content/70 py-8">
+                Aucun certificat affichable. Un certificat YoTech est créé automatiquement au chargement si nécessaire.
+              </td>
+            </tr>
           <% end %>
         </tbody>
       </table>

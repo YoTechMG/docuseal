@@ -16,6 +16,7 @@ class EsignSettingsController < ApplicationController
   prepend_before_action :maybe_redirect_com, only: %i[show]
 
   before_action :load_encrypted_config
+  before_action :provision_esign_certificate, only: :show
   authorize_resource :encrypted_config, parent: false
 
   def show
@@ -75,7 +76,9 @@ class EsignSettingsController < ApplicationController
   end
 
   def update
-    @encrypted_config.value['custom'].to_a.each { |e| e['status'] = 'validate' }
+    @encrypted_config.value ||= {}
+    @encrypted_config.value['custom'] ||= []
+    @encrypted_config.value['custom'].each { |e| e['status'] = 'validate' }
 
     custom_cert_data = @encrypted_config.value['custom'].to_a.find { |e| e['name'] == params[:name] }
 
@@ -92,6 +95,8 @@ class EsignSettingsController < ApplicationController
   end
 
   def destroy
+    @encrypted_config.value ||= {}
+    @encrypted_config.value['custom'] ||= []
     @encrypted_config.value['custom'].reject! { |e| e['name'] == params[:name] }
 
     @encrypted_config.save!
@@ -104,6 +109,16 @@ class EsignSettingsController < ApplicationController
   def load_encrypted_config
     @encrypted_config = EncryptedConfig.find_or_initialize_by(account: current_account,
                                                               key: EncryptedConfig::ESIGN_CERTS_KEY)
+  end
+
+  def provision_esign_certificate
+    return if Docuseal::CERTS.present?
+
+    missing = !Accounts::EnsureEsignCertificate.usable?(@encrypted_config.value)
+    return unless missing
+
+    @encrypted_config = Accounts::EnsureEsignCertificate.call(current_account)
+    @esign_certificate_provisioned = true
   end
 
   def safe_load_default_pkcs(cert_data)
