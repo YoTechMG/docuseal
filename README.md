@@ -89,6 +89,34 @@ Run the app under a custom domain over https using docker compose (make sure you
 sudo HOST=your-domain-name.com docker compose up
 ```
 
+The compose file expects an existing database: set `DATABASE_URL` to your
+PostgreSQL or MySQL connection string. The bundled PostgreSQL service has been
+removed.
+
+## YoTech Casdoor authentication
+
+This deployment authenticates users exclusively with the YoTech Casdoor
+instance (the same OAuth application as the YoTech ERP). As soon as Casdoor is
+configured, password sign-in, password reset, local 2FA and the first-run setup
+form are disabled. Casdoor is the only authentication system.
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `CASDOOR_ENABLED` | no | Set to `true` to force Casdoor-only authentication even if the URL is missing |
+| `CASDOOR_URL` | yes | Casdoor base URL, e.g. `https://casdoor.yotech.mg`. Setting it enables Casdoor-only authentication |
+| `CASDOOR_CLIENT_ID` | yes | OAuth client ID |
+| `CASDOOR_CLIENT_SECRET` | yes | OAuth client secret (server side only) |
+| `CASDOOR_REDIRECT_URI` | no | Defaults to `<APP_URL>/casdoor/callback` |
+| `CASDOOR_ORGANIZATION` | no | Defaults to `yotech` |
+| `CASDOOR_APP_NAME` | no | Defaults to `yotech` |
+| `CASDOOR_AUTO_PROVISION_USERS` | no | Defaults to `true`. Set to `false` to allow only users already invited in DocuSeal |
+| `CASDOOR_DEFAULT_ACCOUNT_ID` | no | Account used for auto-provisioned users (defaults to the first account) |
+| `CASDOOR_DEFAULT_ACCOUNT_NAME` | no | Account created on the first Casdoor login (defaults to the organization name) |
+
+Register `<APP_URL>/casdoor/callback` as the redirect URL of the Casdoor
+application. On the first Casdoor login, if no DocuSeal user exists yet, an
+account and its first administrator are created automatically.
+
 ## For Businesses
 ### Integrate seamless document signing into your web or mobile apps with DocuSeal
 

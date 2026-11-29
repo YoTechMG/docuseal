@@ -140,6 +140,8 @@ class ApplicationController < ActionController::Base
   end
 
   def maybe_redirect_to_setup
+    return if Casdoor.enabled?
+
     redirect_to setup_index_path unless User.exists?
   end
 
