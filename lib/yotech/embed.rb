@@ -18,7 +18,9 @@ module Yotech
     def framing_origins
       @framing_origins ||= (
         ENV.fetch('EMBED_ALLOWED_ORIGINS', '').split(/[\s,]+/) + YOTECH_ERP_ORIGINS
-      ).map(&:strip).reject(&:blank?).uniq
+      ).map { |origin| origin.strip.sub(%r{\Ahttps?://erp\.yotech\.mg}i, 'https://yotech.mg') }
+       .reject(&:blank?)
+       .uniq
     end
 
     def frame_ancestors_directive
