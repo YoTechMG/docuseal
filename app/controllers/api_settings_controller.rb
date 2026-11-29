@@ -6,9 +6,16 @@ class ApiSettingsController < ApplicationController
   def index
     authorize!(:read, current_user.access_token)
     @api_token = current_user.access_token.readable_token
+    @integration = Yotech::IntegrationApi.account_token_for(current_account)
   end
 
   def create
+    if params[:kind] == 'integration'
+      authorize!(:manage, EncryptedConfig.new(account: current_account, key: Yotech::IntegrationApi::ACCOUNT_TOKEN_KEY))
+      Yotech::IntegrationApi.rotate_account_token!(current_account)
+      return redirect_back(fallback_location: settings_api_index_path, notice: 'Jeton d’intégration du compte mis à jour.')
+    end
+
     authorize!(:manage, current_user.access_token)
 
     current_user.access_token.rotate_token!

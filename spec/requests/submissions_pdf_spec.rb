@@ -44,4 +44,45 @@ describe 'POST /api/submissions/pdf' do
     expect(body.size).to eq(2)
     expect(body.first['embed_src']).to include('/s/')
   end
+
+  it 'accepte le jeton d’intégration de compte' do
+    previous = ENV['INTEGRATION_API_TOKEN']
+    ENV['INTEGRATION_API_TOKEN'] = 'account-integration-secret'
+    post '/api/submissions/pdf',
+           headers: { 'x-auth-token': 'account-integration-secret' },
+           params: {
+             name: 'Devis ERP',
+             send_email: false,
+             submitters: [
+               { role: 'Client', email: 'client@example.com' },
+               { role: 'YoTech', email: 'marie@yotech.mg' }
+             ],
+             documents: [
+               {
+                 name: 'Devis',
+                 file: pdf,
+                 fields: [
+                   {
+                     name: 'Signature Client',
+                     type: 'signature',
+                     role: 'Client',
+                     areas: [{ x: 0.1, y: 0.8, w: 0.25, h: 0.08, page: 1 }]
+                   },
+                   {
+                     name: 'Signature YoTech',
+                     type: 'signature',
+                     role: 'YoTech',
+                     areas: [{ x: 0.5, y: 0.8, w: 0.25, h: 0.08, page: 1 }]
+                   }
+                 ]
+               }
+             ]
+           },
+           as: :json
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.size).to eq(2)
+  ensure
+    ENV['INTEGRATION_API_TOKEN'] = previous
+  end
 end

@@ -4,11 +4,16 @@
 
 ```http
 POST https://docuseal.yotech.mg/api/submissions/pdf
-X-Auth-Token: <jeton utilisateur technique>
+X-Auth-Token: <jeton d’intégration du compte, généré dans YoSign>
 Content-Type: application/json
 ```
 
-Compte recommandé : utilisateur dédié « intégration ERP » avec jeton API dans un secret serveur (jamais dans le navigateur).
+Ne pas utiliser un jeton API personnel (Paramètres → API, premier champ) : il est lié à un utilisateur.
+
+1. Dans YoSign : Paramètres → API → **Jeton d’intégration ERP (compte)** → Générer.
+2. Dans l’ERP uniquement : coller ce jeton dans `DOCUSEAL_API_TOKEN`. YoSign le connaît déjà, pas de variable d’environnement YoSign à ajouter.
+
+Les soumissions appartiennent au compte ; n’importe quel commercial peut les envoyer. Le signataire YoTech est l’e-mail de l’utilisateur ERP connecté (`submitters[].email` rôle `YoTech`).
 
 ## Corps de requête (résumé)
 

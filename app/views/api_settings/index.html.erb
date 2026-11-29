@@ -33,7 +33,28 @@
       </div>
     </div>
     <div class="alert alert-info mt-4 text-sm">
-      <span>Le jeton API est lié à votre utilisateur, pas aux réglages chiffrés de l’app. En cas de problème, utilisez <strong>Rotate</strong>.</span>
+      <span>Le jeton ci-dessus est <strong>personnel</strong> (votre utilisateur). L’ERP YoTech ne doit pas l’utiliser : préférez le jeton d’intégration du compte, plus bas.</span>
+    </div>
+
+    <div class="card bg-base-200 mt-6">
+      <div class="card-body p-6 space-y-3">
+        <h2 class="text-xl font-bold">Jeton d’intégration ERP (compte)</h2>
+        <p class="text-sm opacity-80">
+          Généré ici et stocké par YoSign. Copiez-le uniquement dans l’ERP (<code>DOCUSEAL_API_TOKEN</code>) :
+          pas besoin de le redéfinir en variable d’environnement YoSign. Tous les commerciaux de l’ERP peuvent s’en servir.
+        </p>
+        <div class="flex flex-col md:flex-row gap-4 items-start">
+          <% integration_token = @integration[:token].to_s %>
+          <% if integration_token.present? %>
+            <% obscured = integration_token.sub(integration_token[5..], '*' * integration_token[5..].to_s.size) %>
+            <input type="text" value="<%= obscured %>" class="input font-mono input-bordered w-full" readonly>
+            <%= render 'shared/clipboard_copy', icon: 'copy', text: integration_token, class: 'base-button', icon_class: 'w-6 h-6 text-white', copy_title: t('copy'), copied_title: t('copied') %>
+          <% else %>
+            <p class="text-sm">Aucun jeton de compte. Générez-en un, puis copiez-le dans <code>DOCUSEAL_API_TOKEN</code> de l’ERP.</p>
+          <% end %>
+          <%= button_to button_title(title: @integration[:configured] ? t('rotate') : 'Générer', disabled_with: t('rotate'), icon: svg_icon('reload', class: 'w-6 h-6')), settings_api_index_path, params: { kind: 'integration' }, class: 'white-button', data: { turbo_confirm: 'Remplacer le jeton d’intégration du compte ? L’ancien ne fonctionnera plus.' } %>
+        </div>
+      </div>
     </div>
     <div class="space-y-4 mt-4">
       <div class="collapse collapse-plus bg-base-200 px-1">

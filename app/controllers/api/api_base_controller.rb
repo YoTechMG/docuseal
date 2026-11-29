@@ -86,12 +86,17 @@ module Api
     end
 
     def current_user
-      super || @current_user ||=
-                 if request.headers['X-Auth-Token'].present?
-                   sha256 = Digest::SHA256.hexdigest(request.headers['X-Auth-Token'])
+      super || @current_user ||= user_from_auth_token
+    end
 
-                   User.joins(:access_token).active.find_by(access_token: { sha256: })
-                 end
+    def user_from_auth_token
+      raw = request.headers['X-Auth-Token'].to_s
+      return if raw.blank?
+
+      Yotech::IntegrationApi.user_for_token(raw) || begin
+        sha256 = Digest::SHA256.hexdigest(raw)
+        User.joins(:access_token).active.find_by(access_token: { sha256: })
+      end
     end
 
     def current_account
