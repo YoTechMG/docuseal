@@ -5,12 +5,7 @@
              label: status.ready ? 'Befiana connecté' : 'Clé API manquante' %>
   <% if status.ready %>
     <span class="text-sm text-base-content/70">
-      Source :
-      <% if status.api_key_source == :server %>
-        <strong>serveur</strong> (Dokploy / <code class="text-xs">BEFIANA_SMS_API_KEY</code>)
-      <% else %>
-        <strong>compte</strong> (clé enregistrée ci-dessous)
-      <% end %>
+      Clé fournie par le <strong>serveur</strong> (<code class="text-xs">BEFIANA_SMS_API_KEY</code> sur Dokploy).
     </span>
   <% end %>
 </div>

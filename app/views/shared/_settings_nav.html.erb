@@ -43,7 +43,7 @@
               <%= link_to t('storage'), settings_storage_index_path, class: 'text-base hover:bg-base-300', data: nav_link_data %>
             </li>
           <% end %>
-          <% if can?(:read, EncryptedConfig.new(key: EncryptedConfig::SMS_CONFIGS_KEY, account: current_account)) && true_user == current_user && (!turbo_native_app? || can?(:manage, :sms_verification)) %>
+          <% if can?(:manage, :sms_verification) && true_user == current_user %>
             <li>
               <%= link_to 'SMS Befiana', settings_sms_path, class: 'text-base hover:bg-base-300', data: nav_link_data %>
             </li>

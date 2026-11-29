@@ -2,33 +2,17 @@
 
 module Yotech
   module BefianaSms
-    Status = Data.define(:ready, :api_key_source, :api_key_masked, :endpoint_url, :account_override)
+    Status = Data.define(:ready, :api_key_masked, :endpoint_url)
 
     module_function
 
-    def status_for(account)
-      env_key = ENV['BEFIANA_SMS_API_KEY'].presence || ENV['SMS_API_KEY'].presence
-      account_config = EncryptedConfig.find_by(account:, key: EncryptedConfig::SMS_CONFIGS_KEY)&.readable_value
-      account_key =
-        if account_config.is_a?(Hash)
-          account_config['api_key'].to_s.strip.presence
-        end
-
-      source, key =
-        if env_key.present?
-          [:server, env_key]
-        elsif account_key.present?
-          [:account, account_key]
-        else
-          [:none, nil]
-        end
+    def status_for(_account = nil)
+      key = ENV['BEFIANA_SMS_API_KEY'].presence || ENV['SMS_API_KEY'].presence
 
       Status.new(
         ready: key.present?,
-        api_key_source: source,
         api_key_masked: mask_key(key),
-        endpoint_url: SendSms::BEFIANA_URL,
-        account_override: account_key.present? && env_key.blank?
+        endpoint_url: SendSms::BEFIANA_URL
       )
     end
 

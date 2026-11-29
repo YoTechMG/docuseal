@@ -180,17 +180,8 @@ module Accounts
     LINK_EXPIRES_AT.from_now
   end
 
-  def sms_api_key(account = nil)
-    env_key = ENV['BEFIANA_SMS_API_KEY'].presence || ENV['SMS_API_KEY'].presence
-    return env_key if env_key.present?
-
-    return if account.blank?
-
-    record = EncryptedConfig.find_by(account:, key: EncryptedConfig::SMS_CONFIGS_KEY)
-    config = record&.readable_value
-    return unless config.is_a?(Hash)
-
-    config['api_key'].to_s.strip.presence
+  def sms_api_key(_account = nil)
+    ENV['BEFIANA_SMS_API_KEY'].presence || ENV['SMS_API_KEY'].presence
   end
 
   def can_send_sms?(account)

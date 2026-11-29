@@ -6,67 +6,36 @@
     <p class="text-sm font-medium text-base-content/60 uppercase tracking-wide">YoTech · Intégrations</p>
     <h1 class="text-3xl md:text-4xl font-bold text-[#291434]">Envoi SMS via Befiana</h1>
     <p class="text-base text-base-content/80 max-w-2xl">
-      Les invitations et relances par SMS passent par l’API Befiana (même flux que le reste de l’écosystème YoTech).
-      Aucun webhook DocuSeal ni fournisseur tiers : uniquement Befiana.
+      Configuration centralisée sur l’infrastructure YoTech (Dokploy). Aucune clé API n’est stockée chiffrée dans l’application.
     </p>
   </header>
 
-  <%= render layout: 'yotech/panel', locals: { title: 'État du service', subtitle: 'Vérification côté serveur et compte' } do %>
+  <%= render layout: 'yotech/panel', locals: { title: 'État du service', subtitle: 'Variables d’environnement du conteneur' } do %>
     <%= render 'befiana_sms/connection', status: @befiana_status %>
-    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-sm">
+    <dl class="grid grid-cols-1 gap-4 pt-2 text-sm">
       <div>
-        <dt class="text-base-content/60">Point d’accès API</dt>
+        <dt class="text-base-content/60">Point d’accès API (v2)</dt>
         <dd class="mt-1 font-mono text-xs break-all text-base-content"><%= SendSms::BEFIANA_URL %></dd>
       </div>
       <div>
-        <dt class="text-base-content/60">Variable d’URL (optionnelle)</dt>
-        <dd class="mt-1 font-mono text-xs text-base-content"><code>BEFIANA_SMS_URL</code></dd>
+        <dt class="text-base-content/60">Variables Dokploy</dt>
+        <dd class="mt-1 font-mono text-xs text-base-content space-y-1">
+          <div><code>BEFIANA_SMS_API_KEY</code> — clé <code>bf_sms_…</code></div>
+          <div><code>BEFIANA_SMS_URL</code> — optionnel (défaut : endpoint v2 ci-dessus)</div>
+        </dd>
       </div>
     </dl>
   <% end %>
 
-  <%= render layout: 'yotech/panel', locals: {
-        title: 'Clé API par compte',
-        subtitle: 'Optionnel si la clé est déjà définie sur le serveur'
-      } do %>
-    <% value = @sms_value %>
-    <%= form_tag settings_sms_index_path, method: :post, autocomplete: 'off', class: 'space-y-4' do %>
-        <div>
-          <label class="block text-sm font-medium text-base-content mb-2" for="befiana_api_key">
-            Clé API Befiana
-          </label>
-          <input type="password"
-                 id="befiana_api_key"
-                 name="encrypted_config[value][api_key]"
-                 class="<%= yotech_input %>"
-                 <%= 'required' if !@befiana_status.ready && value['api_key'].blank? %>
-                 placeholder="<%= value['api_key'].present? ? 'Laisser vide pour conserver la clé actuelle' : 'Coller la clé fournie par Befiana' %>" />
-          <p class="text-xs text-base-content/60 mt-2">
-            En production, préférez <code>BEFIANA_SMS_API_KEY</code> dans Dokploy (préfixe <code>bf_sms_</code> pour l’API v2).
-          </p>
-        </div>
-      <div class="flex flex-wrap gap-3 pt-2">
-        <button type="submit" class="<%= yotech_btn_primary %>">Enregistrer</button>
-        <% if @encrypted_config.persisted? && value['api_key'].present? && @befiana_status.account_override %>
-          <%= button_to 'Supprimer la clé du compte',
-                        settings_sms_path(@encrypted_config),
-                        method: :delete,
-                        class: yotech_btn_secondary('!text-red-700 border-red-200 hover:bg-red-50'),
-                        form: { data: { turbo_confirm: 'Supprimer la clé API enregistrée pour ce compte ?' } } %>
-        <% end %>
-      </div>
-    <% end %>
-  <% end %>
-
   <%= render layout: 'yotech/panel', locals: { title: 'Utilisation dans YoSign', subtitle: 'Comportement applicatif' } do %>
     <ul class="list-disc pl-5 space-y-2 text-sm text-base-content/80">
-      <li>Cocher « Envoyer par SMS » lors de l’envoi d’une soumission (numéro de téléphone requis).</li>
+      <li>Cocher « SMS Befiana » lors de l’envoi d’une soumission (numéro de téléphone requis).</li>
       <li>Messages d’invitation : texte court avec lien sécurisé vers le document.</li>
       <li>Les envois sont journalisés dans l’historique de la soumission.</li>
     </ul>
     <% unless @befiana_status.ready %>
       <p class="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mt-4">
-        Configurez une clé Befiana (serveur ou formulaire ci-dessus) pour activer l’envoi.
+        Ajoutez <code>BEFIANA_SMS_API_KEY</code> dans Dokploy, sauvegardez et redéployez le service.
       </p>
     <% end %>
   <% end %>
