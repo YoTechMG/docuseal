@@ -40,6 +40,8 @@ class SmsSettingsController < ApplicationController
   def load_encrypted_config
     @encrypted_config =
       EncryptedConfig.find_or_initialize_by(account: current_account, key: EncryptedConfig::SMS_CONFIGS_KEY)
+    @encrypted_config.repair_unreadable_value!('provider' => 'befiana') if @encrypted_config.unreadable?
+    @sms_value = @encrypted_config.readable_value || {}
   end
 
   def sms_configs

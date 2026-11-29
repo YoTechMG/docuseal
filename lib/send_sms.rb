@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 module SendSms
-  BEFIANA_URL = ENV.fetch('BEFIANA_SMS_URL', 'https://api.befiana.cloud/api/smsko/v1/send/')
+  BEFIANA_URL = ENV.fetch('BEFIANA_SMS_URL', 'https://api.befiana.cloud/api/sms/v2/messages/')
   MAX_MESSAGE_BYTES = 120
+  V2_MAX_TEXT_BYTES = 320
 
   Error = Class.new(StandardError)
 
@@ -14,16 +15,33 @@ module SendSms
 
     normalized = normalize_phone(phone)
     body = truncate_message(message.to_s)
-
-    response = Faraday.post(BEFIANA_URL) do |req|
-      req.headers['Authorization'] = key
-      req.headers['Content-Type'] = 'application/json'
-      req.body = { phone_number: normalized, message: body }.to_json
-    end
+    response = post_message(normalized, body, key)
 
     return { status: response.status, body: response.body } if response.success?
 
     raise Error, "Befiana SMS failed (#{response.status}): #{response.body.to_s.truncate(200)}"
+  end
+
+  def v2_api?
+    BEFIANA_URL.include?('/sms/v2')
+  end
+
+  def post_message(phone, text, api_key)
+    Faraday.post(BEFIANA_URL) do |req|
+      req.headers['Content-Type'] = 'application/json'
+      if v2_api?
+        req.headers['Authorization'] = bearer(api_key)
+        req.headers['Idempotency-Key'] = SecureRandom.uuid
+        req.body = { to: phone, text: }.to_json
+      else
+        req.headers['Authorization'] = api_key
+        req.body = { phone_number: phone, message: text }.to_json
+      end
+    end
+  end
+
+  def bearer(api_key)
+    api_key.start_with?('Bearer ', 'bearer ') ? api_key : "Bearer #{api_key}"
   end
 
   def normalize_phone(phone)
@@ -35,8 +53,9 @@ module SendSms
   end
 
   def truncate_message(message)
-    return message if message.bytesize <= MAX_MESSAGE_BYTES
+    limit = v2_api? ? V2_MAX_TEXT_BYTES : MAX_MESSAGE_BYTES
+    return message if message.bytesize <= limit
 
-    message.byteslice(0, MAX_MESSAGE_BYTES).scrub
+    message.byteslice(0, limit).scrub
   end
 end

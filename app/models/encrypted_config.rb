@@ -45,4 +45,20 @@ class EncryptedConfig < ApplicationRecord
          TypeError
     nil
   end
+
+  def ciphertext_present?
+    read_attribute_before_type_cast(:value).present?
+  end
+
+  def unreadable?
+    persisted? && ciphertext_present? && readable_value.nil?
+  end
+
+  def repair_unreadable_value!(replacement = {})
+    return self unless unreadable?
+
+    self.value = replacement
+    save!
+    self
+  end
 end

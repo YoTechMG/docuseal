@@ -55,7 +55,7 @@ class EsignSettingsController < ApplicationController
                     status: :unprocessable_content
     end
 
-    if (@encrypted_config.value && @encrypted_config.value['custom']&.any? { |e| e['name'] == @cert_record.name }) ||
+    if (esign_cert_data['custom']&.any? { |e| e['name'] == @cert_record.name }) ||
        @cert_record.name == DEFAULT_CERT_NAME
 
       @cert_record.errors.add(:name, I18n.t('already_exists'))
@@ -76,30 +76,29 @@ class EsignSettingsController < ApplicationController
   end
 
   def update
-    @encrypted_config.value ||= {}
-    @encrypted_config.value['custom'] ||= []
-    @encrypted_config.value['custom'].each { |e| e['status'] = 'validate' }
+    data = esign_cert_data.deep_dup
+    data['custom'] ||= []
+    data['custom'].each { |e| e['status'] = 'validate' }
 
-    custom_cert_data = @encrypted_config.value['custom'].to_a.find { |e| e['name'] == params[:name] }
+    custom_cert_data = data['custom'].find { |e| e['name'] == params[:name] }
 
     if custom_cert_data
       custom_cert_data['status'] = 'default'
     elsif params[:name] == Docuseal::AATL_CERT_NAME
-      @encrypted_config.value['custom'] ||= []
-      @encrypted_config.value['custom'] << { 'name' => params[:name], 'status' => 'default' }
+      data['custom'] << { 'name' => params[:name], 'status' => 'default' }
     end
 
-    @encrypted_config.save!
+    @encrypted_config.update!(value: data)
 
     redirect_to settings_esign_path, notice: I18n.t('default_certificate_has_been_selected')
   end
 
   def destroy
-    @encrypted_config.value ||= {}
-    @encrypted_config.value['custom'] ||= []
-    @encrypted_config.value['custom'].reject! { |e| e['name'] == params[:name] }
+    data = esign_cert_data.deep_dup
+    data['custom'] ||= []
+    data['custom'].reject! { |e| e['name'] == params[:name] }
 
-    @encrypted_config.save!
+    @encrypted_config.update!(value: data)
 
     redirect_to settings_esign_path, notice: I18n.t('certificate_has_been_removed')
   end
@@ -109,6 +108,11 @@ class EsignSettingsController < ApplicationController
   def load_encrypted_config
     @encrypted_config = EncryptedConfig.find_or_initialize_by(account: current_account,
                                                               key: EncryptedConfig::ESIGN_CERTS_KEY)
+    @encrypted_config.repair_unreadable_value!(GenerateCertificate.call(Docuseal.product_name).transform_values(&:to_pem)) if @encrypted_config.unreadable?
+  end
+
+  def esign_cert_data
+    @esign_cert_data ||= @encrypted_config.readable_value || {}
   end
 
   def provision_esign_certificate
@@ -150,17 +154,17 @@ class EsignSettingsController < ApplicationController
   def save_new_cert!(cert_configs, cert_record)
     pkcs = OpenSSL::PKCS12.new(cert_record.file.read, cert_record.password)
 
-    cert_configs.value ||= {}
-    cert_configs.value['custom'] ||= []
-    cert_configs.value['custom'].each { |e| e['status'] = 'validate' }
-    cert_configs.value['custom'] << {
+    data = (cert_configs.readable_value || {}).deep_dup
+    data['custom'] ||= []
+    data['custom'].each { |e| e['status'] = 'validate' }
+    data['custom'] << {
       data: Base64.urlsafe_encode64(pkcs.to_der),
       password: cert_record.password,
       name: cert_record.name,
       status: 'default'
     }
 
-    cert_configs.save!
+    cert_configs.update!(value: data)
   end
 
   def cert_params

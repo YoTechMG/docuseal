@@ -25,7 +25,7 @@ services:
       - CASDOOR_DEFAULT_ACCOUNT_ID=${CASDOOR_DEFAULT_ACCOUNT_ID}
       - CASDOOR_DEFAULT_ACCOUNT_NAME=${CASDOOR_DEFAULT_ACCOUNT_NAME}
       - BEFIANA_SMS_API_KEY=${BEFIANA_SMS_API_KEY:-}
-      - BEFIANA_SMS_URL=${BEFIANA_SMS_URL:-}
+      - BEFIANA_SMS_URL=${BEFIANA_SMS_URL:-https://api.befiana.cloud/api/sms/v2/messages/}
 
   redis:
     image: redis:7-alpine

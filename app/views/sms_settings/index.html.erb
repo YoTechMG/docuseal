@@ -16,7 +16,7 @@
     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-sm">
       <div>
         <dt class="text-base-content/60">Point d’accès API</dt>
-        <dd class="mt-1 font-mono text-xs break-all text-base-content"><%= @befiana_status.endpoint_url %></dd>
+        <dd class="mt-1 font-mono text-xs break-all text-base-content"><%= SendSms::BEFIANA_URL %></dd>
       </div>
       <div>
         <dt class="text-base-content/60">Variable d’URL (optionnelle)</dt>
@@ -29,28 +29,24 @@
         title: 'Clé API par compte',
         subtitle: 'Optionnel si la clé est déjà définie sur le serveur'
       } do %>
-    <% value = @encrypted_config.readable_value || {} %>
-    <%= form_for @encrypted_config,
-                 url: settings_sms_index_path,
-                 method: :post,
-                 html: { autocomplete: 'off', class: 'space-y-4' } do |f| %>
-      <%= f.fields_for :value do |ff| %>
+    <% value = @sms_value %>
+    <%= form_tag settings_sms_index_path, method: :post, autocomplete: 'off', class: 'space-y-4' do %>
         <div>
-          <label class="block text-sm font-medium text-base-content mb-2" for="<%= ff.field_id(:api_key) %>">
+          <label class="block text-sm font-medium text-base-content mb-2" for="befiana_api_key">
             Clé API Befiana
           </label>
-          <%= ff.password_field :api_key,
-                                class: yotech_input,
-                                id: ff.field_id(:api_key),
-                                required: !@befiana_status.ready && value['api_key'].blank?,
-                                placeholder: value['api_key'].present? ? 'Laisser vide pour conserver la clé actuelle' : 'Coller la clé fournie par Befiana' %>
+          <input type="password"
+                 id="befiana_api_key"
+                 name="encrypted_config[value][api_key]"
+                 class="<%= yotech_input %>"
+                 <%= 'required' if !@befiana_status.ready && value['api_key'].blank? %>
+                 placeholder="<%= value['api_key'].present? ? 'Laisser vide pour conserver la clé actuelle' : 'Coller la clé fournie par Befiana' %>" />
           <p class="text-xs text-base-content/60 mt-2">
-            En production, préférez <code>BEFIANA_SMS_API_KEY</code> dans Dokploy. Ce formulaire sert de secours par compte.
+            En production, préférez <code>BEFIANA_SMS_API_KEY</code> dans Dokploy (préfixe <code>bf_sms_</code> pour l’API v2).
           </p>
         </div>
-      <% end %>
       <div class="flex flex-wrap gap-3 pt-2">
-        <%= f.button 'Enregistrer', class: yotech_btn_primary %>
+        <button type="submit" class="<%= yotech_btn_primary %>">Enregistrer</button>
         <% if @encrypted_config.persisted? && value['api_key'].present? && @befiana_status.account_override %>
           <%= button_to 'Supprimer la clé du compte',
                         settings_sms_path(@encrypted_config),
