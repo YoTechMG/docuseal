@@ -189,6 +189,16 @@ Register `<APP_URL>/casdoor/callback` as the redirect URL of the Casdoor
 application. On the first Casdoor login, if no DocuSeal user exists yet, an
 account and its first administrator are created automatically.
 
+## YoSign embedding (ERP, portail)
+
+Self-hosted instances serve real embed scripts at `/js/form.js` and
+`/js/builder.js` (iframe + événements `init` / `load` / `completed`).
+
+Set `EMBED_ALLOWED_ORIGINS` to the HTTPS origins allowed to frame signing
+pages (e.g. your YoTech ERP). See
+[docs/yotech-embedding-erp.md](docs/yotech-embedding-erp.md) for the contract
+/ quote flow with the API and `<docuseal-form>`.
+
 ## For Businesses
 ### Integrate seamless document signing into your web or mobile apps with DocuSeal
 

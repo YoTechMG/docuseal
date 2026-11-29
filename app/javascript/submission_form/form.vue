@@ -713,6 +713,7 @@ import { IconInnerShadowTop, IconArrowsDiagonal, IconWritingSign, IconArrowsDiag
 import AppearsOn from './appears_on'
 import i18n from './i18n'
 import { sanitizeUrl } from '@braintree/sanitize-url'
+import { postMessageToEmbedParent } from './embed_parent_bridge'
 
 if (typeof URL.canParse !== 'function') {
   URL.canParse = function (url, base) {
@@ -1853,13 +1854,22 @@ export default {
         window.webkit?.messageHandlers?.native?.postMessage({ type: 'stale' })
       }
 
+      let completionPayload = null
+
       if (resp?.text) {
         const respData = await resp.text()
 
         if (respData) {
-          this.onComplete(JSON.parse(respData))
+          completionPayload = JSON.parse(respData)
+          this.onComplete(completionPayload)
         }
       }
+
+      postMessageToEmbedParent('completed', {
+        slug: this.submitterSlug,
+        submitter: this.submitter,
+        response: completionPayload
+      })
 
       if (this.completedRedirectUrl) {
         window.location.href = sanitizeUrl(this.completedRedirectUrl)

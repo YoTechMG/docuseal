@@ -1,33 +1,23 @@
 # frozen_string_literal: true
 
 class EmbedScriptsController < ActionController::Metal
-  DUMMY_SCRIPT = <<~JAVASCRIPT.freeze
-    const DummyBuilder = class extends HTMLElement {
-      connectedCallback() {
-        this.innerHTML = `
-          <div style="text-align: center; padding: 20px; font-family: Arial, sans-serif;">
-            <p>Embedded component unavailable.</p>
-          </div>
-        `;
-      }
-    };
-
-    const DummyForm = class extends DummyBuilder {};
-
-    if (!window.customElements.get('docuseal-builder')) {
-      window.customElements.define('docuseal-builder', DummyBuilder);
-    }
-
-    if (!window.customElements.get('docuseal-form')) {
-      window.customElements.define('docuseal-form', DummyForm);
-    }
-  JAVASCRIPT
+  CACHE_MAX_AGE = 1.day.to_i
 
   def show
+    path = Yotech::Embed.script_path(params[:filename])
+
+    unless path
+      self.status = 404
+      self.response_body = "// embed script not found\n"
+      headers['Content-Type'] = 'application/javascript'
+      return
+    end
+
     headers['Content-Type'] = 'application/javascript'
+    headers['Cache-Control'] = "public, max-age=#{CACHE_MAX_AGE}"
+    headers['Access-Control-Allow-Origin'] = '*' if request.get_header('HTTP_ORIGIN').present?
 
-    self.response_body = DUMMY_SCRIPT
-
+    self.response_body = File.read(path)
     self.status = 200
   end
 end
