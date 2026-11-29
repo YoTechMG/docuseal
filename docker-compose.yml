@@ -26,6 +26,11 @@ services:
       - CASDOOR_DEFAULT_ACCOUNT_NAME=${CASDOOR_DEFAULT_ACCOUNT_NAME}
       - BEFIANA_SMS_API_KEY=${BEFIANA_SMS_API_KEY:-}
       - BEFIANA_SMS_URL=${BEFIANA_SMS_URL:-https://api.befiana.cloud/api/sms/v2/messages/}
+      - SECRET_KEY_BASE=${SECRET_KEY_BASE}
+      - ENCRYPTION_SECRET=${ENCRYPTION_SECRET:-}
+      - TIMESERVER_URL=${TIMESERVER_URL:-}
+      - TRUSTED_CERTS=${TRUSTED_CERTS:-}
+      # CERTS : ajouter une ligne dédiée dans Dokploy uniquement si JSON non vide (sinon cert auto en base)
 
   redis:
     image: redis:7-alpine
