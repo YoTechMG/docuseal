@@ -48,8 +48,6 @@ module Submissions
         params:
       )
 
-      template.update!(archived_at: Time.current)
-
       submissions
     rescue Templates::CreateAttachments::InvalidFileType, Templates::CreateAttachments::PdfEncrypted => e
       raise Error, e.message
@@ -67,7 +65,6 @@ module Submissions
         name: params[:name].presence || 'Document',
         source: :api,
         external_id: Template::ERP_SUBMISSION_EXTERNAL_ID,
-        archived_at: Time.current,
         shared_link: false,
         fields: [],
         schema: [],

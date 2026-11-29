@@ -44,10 +44,6 @@ class Template < ApplicationRecord
 
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
-  scope :without_erp_submissions, lambda {
-    where('templates.external_id IS DISTINCT FROM ?', ERP_SUBMISSION_EXTERNAL_ID)
-      .where("NOT (templates.source = 'api' AND templates.archived_at IS NOT NULL)")
-  }
 
   belongs_to :author, class_name: 'User'
   belongs_to :account
