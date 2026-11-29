@@ -56,7 +56,15 @@
     <a href="<%= edit_user_initials_path %>" data-turbo-frame="modal" data-native-modal="medium" aria-label="<%= t('update_initials') %>" class="base-button w-full">
       <%= t('update_initials') %>
     </a>
-    <% if true_user == current_user && !current_account.testing? %>
+    <% if true_user == current_user && !current_account.testing? && Casdoor.enabled? %>
+      <p class="text-2xl font-bold mt-8 mb-4">
+        <%= t('authentication') %>
+      </p>
+      <p class="text-base-content/70">
+        <%= t('casdoor_manage_credentials') %>
+      </p>
+    <% end %>
+    <% if true_user == current_user && !current_account.testing? && !Casdoor.enabled? %>
       <p class="text-2xl font-bold mt-8 mb-4">
         <%= t('change_password') %>
       </p>

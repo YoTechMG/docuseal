@@ -26,6 +26,7 @@ class DashboardController < ApplicationController
   end
 
   def maybe_redirect_mfa_setup
+    return if Casdoor.enabled?
     return unless signed_in?
     return if current_user.otp_required_for_login
 

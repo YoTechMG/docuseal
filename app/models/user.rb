@@ -6,6 +6,9 @@
 #
 #  id                     :bigint           not null, primary key
 #  archived_at            :datetime
+#  casdoor_roles          :text
+#  casdoor_user_id        :string
+#  casdoor_username       :string
 #  confirmation_sent_at   :datetime
 #  confirmation_token     :string
 #  confirmed_at           :datetime
@@ -37,6 +40,7 @@
 # Indexes
 #
 #  index_users_on_account_id            (account_id)
+#  index_users_on_casdoor_user_id       (casdoor_user_id) UNIQUE
 #  index_users_on_email                 (email) UNIQUE
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #  index_users_on_unlock_token          (unlock_token) UNIQUE

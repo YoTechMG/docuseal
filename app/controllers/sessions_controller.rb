@@ -10,6 +10,17 @@ class SessionsController < Devise::SessionsController
   around_action :with_browser_locale
 
   def create
+    if Casdoor.enabled?
+      message = I18n.t('casdoor_password_sign_in_disabled')
+
+      respond_to do |format|
+        format.html { redirect_to new_user_session_path, alert: message }
+        format.json { render json: { error: message }, status: :unprocessable_content }
+      end
+
+      return
+    end
+
     email = sign_in_params[:email].to_s.downcase
 
     if Docuseal.multitenant? && !User.exists?(email:)

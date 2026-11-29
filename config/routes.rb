@@ -17,6 +17,9 @@ Rails.application.routes.draw do
   devise_for :users, path: '/', only: %i[sessions passwords],
                      controllers: { sessions: 'sessions', passwords: 'passwords' }
 
+  get '/casdoor/authorize', to: 'casdoor_sessions#new', as: :casdoor_authorize
+  get '/casdoor/callback', to: 'casdoor_sessions#create', as: :casdoor_callback
+
   devise_scope :user do
     resource :invitation, only: %i[update] do
       get '' => :edit

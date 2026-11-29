@@ -18,20 +18,20 @@
           <span class="label-text-alt"><%= t('email_address_is_awaiting_confirmation_follow_the_link_in_the_email_to_confirm', email: f.object.unconfirmed_email) %></span>
         </label>
       <% end %>
-      <% if user.persisted? && (Docuseal.multitenant? || Accounts.can_send_emails?(current_account)) %>
+      <% if user.persisted? && !Casdoor.enabled? && (Docuseal.multitenant? || Accounts.can_send_emails?(current_account)) %>
         <span class="label-text-alt mt-2 mx-1">
           <%= t('click_here_to_send_a_reset_password_email_html') %>
         </span>
       <% end %>
     </div>
-    <% if user.new_record? && !Docuseal.multitenant? %>
+    <% if user.new_record? && !Docuseal.multitenant? && !Casdoor.enabled? %>
       <div class="form-control">
         <%= f.label :password, t('password'), class: 'label' %>
         <%= f.password_field :password, class: 'base-input' %>
       </div>
     <% end %>
     <% if f.object != current_user %>
-      <% if user.otp_required_for_login %>
+      <% if user.otp_required_for_login && !Casdoor.enabled? %>
         <div class="form-control">
           <%= f.label :otp_required_for_login, t('two_factor_authentication'), class: 'label' %>
           <%= f.select :otp_required_for_login, [[t('enabled'), true], [t('disabled'), false]], { include_blank: false }, class: 'base-select' %>
@@ -47,6 +47,6 @@
     <%= f.button button_title, class: 'base-button' %>
   </div>
 <% end %>
-<% if user.persisted? %>
+<% if user.persisted? && !Casdoor.enabled? %>
   <%= button_to nil, user_send_reset_password_path(user), id: 'resend_password_button', method: :put, class: 'hidden', data: { turbo_confirm: t('are_you_sure_'), turbo_frame: :_top } %>
 <% end %>

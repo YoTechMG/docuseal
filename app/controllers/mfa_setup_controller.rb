@@ -5,6 +5,8 @@ class MfaSetupController < ApplicationController
     authorize!(:update, current_user)
   end
 
+  before_action :redirect_to_casdoor, if: -> { Casdoor.enabled? }
+
   before_action :set_provision_url, only: %i[show new]
 
   def show; end
@@ -45,6 +47,10 @@ class MfaSetupController < ApplicationController
   end
 
   private
+
+  def redirect_to_casdoor
+    redirect_to settings_profile_index_path, alert: I18n.t('casdoor_manage_mfa')
+  end
 
   def set_provision_url
     return redirect_to root_path, alert: I18n.t('2fa_has_been_set_up_already') if current_user.otp_required_for_login

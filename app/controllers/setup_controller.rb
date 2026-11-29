@@ -6,6 +6,7 @@ class SetupController < ApplicationController
   skip_authorization_check
 
   before_action :redirect_to_root_if_signed, if: :signed_in?
+  before_action :redirect_to_casdoor, if: -> { Casdoor.enabled? }
   before_action :ensure_first_user_not_created!
 
   def index
@@ -47,6 +48,10 @@ class SetupController < ApplicationController
   end
 
   private
+
+  def redirect_to_casdoor
+    redirect_to new_user_session_path, alert: I18n.t('casdoor_setup_disabled')
+  end
 
   def user_params
     return {} unless params[:user]

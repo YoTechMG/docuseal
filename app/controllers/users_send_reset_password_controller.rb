@@ -8,6 +8,10 @@ class UsersSendResetPasswordController < ApplicationController
   def update
     authorize!(:manage, @user)
 
+    if Casdoor.enabled?
+      return redirect_back fallback_location: settings_users_path, notice: I18n.t('casdoor_manage_password')
+    end
+
     if @user.reset_password_sent_at && @user.reset_password_sent_at > LIMIT_DURATION.ago
       redirect_back fallback_location: settings_users_path, notice: I18n.t('email_has_been_sent_already')
     else
