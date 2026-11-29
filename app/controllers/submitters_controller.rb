@@ -71,7 +71,9 @@ class SubmittersController < ApplicationController
     return if submitter.phone.blank?
     return unless params[:send_sms] == '1'
 
-    SendSubmitterInvitationSmsJob.perform_async('submitter_id' => submitter.id)
+    unless Submitters::EnqueueInvitationSms.call(submitter.id)
+      flash[:alert] = I18n.t('sms_not_configured')
+    end
   end
 
   def assign_submitter_attrs(submitter, attrs)

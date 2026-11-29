@@ -1,0 +1,5 @@
+<% color = local_assigns.fetch(:ok) ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-amber-100 text-amber-900 border-amber-200' %>
+<span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium border <%= color %>">
+  <span class="w-2 h-2 rounded-full <%= local_assigns.fetch(:ok) ? 'bg-emerald-600' : 'bg-amber-600' %>"></span>
+  <%= label %>
+</span>

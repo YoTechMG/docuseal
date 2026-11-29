@@ -2,15 +2,15 @@
   <% if submitter.phone.present? %>
     <div class="mt-2 mb-1">
       <% if Accounts.can_send_sms?(submitter.account) %>
-        <%= button_to submitter.sent_at? ? t('re_send_sms') : t('send_sms'),
+        <%= button_to submitter.sent_at? ? 'Renvoyer le SMS' : 'Envoyer par SMS (Befiana)',
                       submitter_send_sms_index_path(submitter),
                       method: :post,
-                      class: 'btn btn-sm btn-primary w-full',
-                      disabled_with: t('sending_sms') %>
+                      class: yotech_btn_primary('!w-full !text-sm !py-2.5 !rounded-xl'),
+                      disabled_with: 'Envoi…' %>
       <% else %>
-        <div class="tooltip tooltip-no-touch w-full" data-tip="<%= t('sms_not_configured') %>">
-          <%= link_to t('go_to_sms_settings'), settings_sms_index_path, class: 'btn btn-sm btn-neutral btn-outline w-full' %>
-        </div>
+        <%= link_to 'Configurer Befiana',
+                    settings_sms_index_path,
+                    class: yotech_btn_secondary('!w-full !text-sm !py-2.5 !rounded-xl text-center') %>
       <% end %>
     </div>
   <% end %>

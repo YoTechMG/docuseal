@@ -1,9 +1,7 @@
 <% unless turbo_native_app? %>
-  <toggle-on-checked data-names="is_custom_message" class="block">
-    <label class="form-control flex flex-row items-center justify-between gap-4 cursor-pointer">
-      <span><%= t('send_sms') %></span>
-      <input type="hidden" name="send_sms" value="0">
-      <input type="checkbox" name="send_sms" value="1" class="toggle" <%= 'checked' if local_assigns[:checked] %>>
-    </label>
-  </toggle-on-checked>
+  <label class="flex flex-row items-center justify-between gap-4 py-2 cursor-pointer rounded-xl border border-base-300 px-4 bg-base-100">
+    <span class="text-sm font-medium">SMS Befiana</span>
+    <input type="hidden" name="send_sms" value="0">
+    <input type="checkbox" name="send_sms" value="1" class="toggle toggle-sm" <%= 'checked' if local_assigns[:checked] %>>
+  </label>
 <% end %>

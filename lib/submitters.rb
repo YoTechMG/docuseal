@@ -207,9 +207,9 @@ module Submitters
       next unless Accounts.can_send_sms?(submitter.account)
 
       if delay_seconds
-        SendSubmitterInvitationSmsJob.perform_in((delay_seconds + index).seconds, 'submitter_id' => submitter.id)
+        Submitters::EnqueueInvitationSms.call(submitter.id, in: (delay_seconds + index).seconds)
       else
-        SendSubmitterInvitationSmsJob.perform_async('submitter_id' => submitter.id)
+        Submitters::EnqueueInvitationSms.call(submitter.id)
       end
     end
   end

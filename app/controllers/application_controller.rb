@@ -176,9 +176,11 @@ class ApplicationController < ActionController::Base
       policy.media_src :self
       policy.frame_src :self
       policy.worker_src :self, :blob
-      policy.connect_src :self
-
-      policy.directives['connect-src'] << 'ws:' if Rails.env.development?
+      if Rails.env.development?
+        policy.connect_src :self, 'ws:'
+      else
+        policy.connect_src :self
+      end
     end
   end
 end

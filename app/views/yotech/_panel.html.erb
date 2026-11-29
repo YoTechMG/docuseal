@@ -1,0 +1,13 @@
+<section class="rounded-2xl border border-base-300 bg-base-100 shadow-sm overflow-hidden <%= local_assigns[:class] %>">
+  <% if local_assigns[:title].present? %>
+    <header class="px-6 py-4 border-b border-base-300 bg-base-200/50">
+      <h2 class="text-lg font-semibold text-base-content"><%= title %></h2>
+      <% if local_assigns[:subtitle].present? %>
+        <p class="text-sm text-base-content/70 mt-1"><%= subtitle %></p>
+      <% end %>
+    </header>
+  <% end %>
+  <div class="px-6 py-5 space-y-4">
+    <%= yield %>
+  </div>
+</section>
