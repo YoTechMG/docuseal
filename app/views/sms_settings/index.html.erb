@@ -1,46 +1,44 @@
-<% content_for(:html_title, 'YoTech · SMS Befiana') %>
 <% content_for(:native_title, 'SMS Befiana') if turbo_native_app? %>
-
-<div class="max-w-3xl mx-auto px-2 py-2 md:py-6 space-y-8">
-  <header class="space-y-2">
-    <p class="text-sm font-medium text-base-content/60 uppercase tracking-wide">YoTech · Intégrations</p>
-    <h1 class="text-3xl md:text-4xl font-bold text-[#291434]">Envoi SMS via Befiana</h1>
-    <p class="text-base text-base-content/80 max-w-2xl">
-      Configuration centralisée sur l’infrastructure YoTech (Dokploy). Aucune clé API n’est stockée chiffrée dans l’application.
+<div class="flex flex-wrap space-y-4 md:flex-nowrap md:space-y-0 md:space-x-10">
+  <%= render 'shared/settings_nav' %>
+  <div class="flex-grow max-w-xl mx-auto min-w-0">
+    <h1 class="text-3xl md:text-4xl font-bold mb-4">SMS Befiana</h1>
+    <p class="text-base text-base-content/80 mb-4">
+      Configuration sur Dokploy uniquement — pas de stockage chiffré dans l’application.
     </p>
-  </header>
 
-  <%= render layout: 'yotech/panel', locals: { title: 'État du service', subtitle: 'Variables d’environnement du conteneur' } do %>
-    <%= render 'befiana_sms/connection', status: @befiana_status %>
-    <dl class="grid grid-cols-1 gap-4 pt-2 text-sm">
-      <div>
-        <dt class="text-base-content/60">Point d’accès API (v2)</dt>
-        <dd class="mt-1 font-mono text-xs break-all text-base-content"><%= SendSms::BEFIANA_URL %></dd>
+    <div class="card bg-base-200 mb-4">
+      <div class="card-body p-6 space-y-3">
+        <%= render 'befiana_sms/connection', status: @befiana_status %>
+        <dl class="text-sm space-y-2">
+          <div>
+            <dt class="text-base-content/60">Endpoint API</dt>
+            <dd class="font-mono text-xs break-all"><%= SendSms::BEFIANA_URL %></dd>
+          </div>
+          <div>
+            <dt class="text-base-content/60">Variables</dt>
+            <dd class="font-mono text-xs space-y-1">
+              <div><code>BEFIANA_SMS_API_KEY</code></div>
+              <div><code>BEFIANA_SMS_URL</code> (optionnel)</div>
+            </dd>
+          </div>
+        </dl>
       </div>
-      <div>
-        <dt class="text-base-content/60">Variables Dokploy</dt>
-        <dd class="mt-1 font-mono text-xs text-base-content space-y-1">
-          <div><code>BEFIANA_SMS_API_KEY</code> — clé <code>bf_sms_…</code></div>
-          <div><code>BEFIANA_SMS_URL</code> — optionnel (défaut : endpoint v2 ci-dessus)</div>
-        </dd>
+    </div>
+
+    <div class="card bg-base-200">
+      <div class="card-body p-6 text-sm text-base-content/80">
+        <p class="font-medium mb-2">Utilisation</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Cocher « SMS Befiana » à l’envoi d’une soumission (téléphone requis).</li>
+          <li>Clé API au format <code>bf_sms_…</code> pour l’API v2.</li>
+        </ul>
+        <% unless @befiana_status.ready %>
+          <p class="mt-4 text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            Ajoutez <code>BEFIANA_SMS_API_KEY</code> sur Dokploy puis redéployez.
+          </p>
+        <% end %>
       </div>
-    </dl>
-  <% end %>
-
-  <%= render layout: 'yotech/panel', locals: { title: 'Utilisation dans YoSign', subtitle: 'Comportement applicatif' } do %>
-    <ul class="list-disc pl-5 space-y-2 text-sm text-base-content/80">
-      <li>Cocher « SMS Befiana » lors de l’envoi d’une soumission (numéro de téléphone requis).</li>
-      <li>Messages d’invitation : texte court avec lien sécurisé vers le document.</li>
-      <li>Les envois sont journalisés dans l’historique de la soumission.</li>
-    </ul>
-    <% unless @befiana_status.ready %>
-      <p class="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mt-4">
-        Ajoutez <code>BEFIANA_SMS_API_KEY</code> dans Dokploy, sauvegardez et redéployez le service.
-      </p>
-    <% end %>
-  <% end %>
-
-  <p class="text-center text-sm text-base-content/50">
-    <%= link_to '← Retour aux paramètres', settings_path, class: 'hover:text-[#291434] font-medium' %>
-  </p>
+    </div>
+  </div>
 </div>

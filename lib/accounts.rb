@@ -86,6 +86,8 @@ module Accounts
   end
 
   def load_signing_pkcs(account)
+    Accounts::EnsureEsignCertificate.call(account) unless Docuseal::CERTS.present?
+
     cert_data =
       if Docuseal.multitenant?
         data = EncryptedConfig.find_by(account:, key: EncryptedConfig::ESIGN_CERTS_KEY)&.value

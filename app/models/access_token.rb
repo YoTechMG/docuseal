@@ -31,6 +31,19 @@ class AccessToken < ApplicationRecord
 
   encrypts :token
 
+  def readable_token
+    token
+  rescue ActiveRecord::Encryption::Errors::Decryption,
+         ActiveRecord::Encryption::Errors::Encoding
+    nil
+  end
+
+  def rotate_token!
+    self.token = SecureRandom.base58(TOKEN_LENGTH)
+    save!
+    token
+  end
+
   private
 
   def set_sha256
