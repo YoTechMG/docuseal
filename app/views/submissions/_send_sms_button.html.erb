@@ -1,0 +1,17 @@
+<% unless turbo_native_app? %>
+  <% if submitter.phone.present? %>
+    <div class="mt-2 mb-1">
+      <% if Accounts.can_send_sms?(submitter.account) %>
+        <%= button_to submitter.sent_at? ? t('re_send_sms') : t('send_sms'),
+                      submitter_send_sms_index_path(submitter),
+                      method: :post,
+                      class: 'btn btn-sm btn-primary w-full',
+                      disabled_with: t('sending_sms') %>
+      <% else %>
+        <div class="tooltip tooltip-no-touch w-full" data-tip="<%= t('sms_not_configured') %>">
+          <%= link_to t('go_to_sms_settings'), settings_sms_index_path, class: 'btn btn-sm btn-neutral btn-outline w-full' %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

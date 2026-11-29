@@ -125,12 +125,6 @@ webhooks, emails). The app uses `redis://redis:6379/0` by default; set
 REDIS_URL=redis://redis:6379/0
 ```
 
-To build the image locally from this repository instead of pulling it:
-
-```sh
-docker compose -f docker-compose.yml -f docker-compose.build.yml up --build
-```
-
 ## YoTech Casdoor authentication
 
 This deployment authenticates users exclusively with the YoTech Casdoor

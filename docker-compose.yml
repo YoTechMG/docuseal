@@ -4,6 +4,7 @@ services:
       redis:
         condition: service_healthy
     image: ${DOCUSEAL_IMAGE:-ghcr.io/yotechmg/docuseal:latest}
+    pull_policy: always
     ports:
       - "${PORT:-3000}:3000"
     volumes:
@@ -23,6 +24,8 @@ services:
       - CASDOOR_AUTO_PROVISION_USERS=${CASDOOR_AUTO_PROVISION_USERS}
       - CASDOOR_DEFAULT_ACCOUNT_ID=${CASDOOR_DEFAULT_ACCOUNT_ID}
       - CASDOOR_DEFAULT_ACCOUNT_NAME=${CASDOOR_DEFAULT_ACCOUNT_NAME}
+      - BEFIANA_SMS_API_KEY=${BEFIANA_SMS_API_KEY:-}
+      - BEFIANA_SMS_URL=${BEFIANA_SMS_URL:-}
 
   redis:
     image: redis:7-alpine

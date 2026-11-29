@@ -195,6 +195,23 @@ module Submitters
         SendSubmitterInvitationEmailJob.perform_async('submitter_id' => submitter.id)
       end
     end
+
+    send_sms_signature_requests(submitters, delay_seconds:)
+  end
+
+  def send_sms_signature_requests(submitters, delay_seconds: nil)
+    submitters.each_with_index do |submitter, index|
+      next if submitter.phone.blank?
+      next if submitter.declined_at?
+      next if submitter.preferences['send_sms'] == false
+      next unless Accounts.can_send_sms?(submitter.account)
+
+      if delay_seconds
+        SendSubmitterInvitationSmsJob.perform_in((delay_seconds + index).seconds, 'submitter_id' => submitter.id)
+      else
+        SendSubmitterInvitationSmsJob.perform_async('submitter_id' => submitter.id)
+      end
+    end
   end
 
   # rubocop:disable-next Metrics

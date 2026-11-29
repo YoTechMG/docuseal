@@ -97,7 +97,7 @@ module Accounts
         return Docuseal.default_pkcs if Docuseal::CERTS.present?
 
         EncryptedConfig.find_by(account:, key: EncryptedConfig::ESIGN_CERTS_KEY)&.value ||
-          EncryptedConfig.find_by(key: EncryptedConfig::ESIGN_CERTS_KEY).value
+          EncryptedConfig.find_by(key: EncryptedConfig::ESIGN_CERTS_KEY)&.value
       end
 
     if (default_cert = cert_data['custom']&.find { |e| e['status'] == 'default' })
@@ -178,5 +178,21 @@ module Accounts
                                                   key: AccountConfig::DOWNLOAD_LINKS_EXPIRE_KEY).value == false
 
     LINK_EXPIRES_AT.from_now
+  end
+
+  def sms_api_key(account = nil)
+    env_key = ENV['BEFIANA_SMS_API_KEY'].presence || ENV['SMS_API_KEY'].presence
+    return env_key if env_key.present?
+
+    return if account.blank?
+
+    config = EncryptedConfig.find_by(account:, key: EncryptedConfig::SMS_CONFIGS_KEY)&.value
+    return unless config.is_a?(Hash)
+
+    config['api_key'].to_s.strip.presence
+  end
+
+  def can_send_sms?(account)
+    sms_api_key(account).present?
   end
 end
