@@ -207,7 +207,7 @@ module Submitters
       next unless Accounts.can_send_sms?(submitter.account)
 
       if delay_seconds
-        Submitters::EnqueueInvitationSms.call(submitter.id, in: (delay_seconds + index).seconds)
+        Submitters::EnqueueInvitationSms.call(submitter.id, perform_in: (delay_seconds + index).seconds)
       else
         Submitters::EnqueueInvitationSms.call(submitter.id)
       end

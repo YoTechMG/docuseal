@@ -4,9 +4,9 @@ module Submitters
   module EnqueueInvitationSms
     module_function
 
-    def call(submitter_id, in: nil)
-      if in
-        SendSubmitterInvitationSmsJob.perform_in(in, 'submitter_id' => submitter_id)
+    def call(submitter_id, perform_in: nil)
+      if perform_in
+        SendSubmitterInvitationSmsJob.perform_in(perform_in, 'submitter_id' => submitter_id)
       else
         SendSubmitterInvitationSmsJob.perform_async('submitter_id' => submitter_id)
       end
