@@ -99,11 +99,12 @@ Pin the image in the server `.env`:
 DOCUSEAL_IMAGE=ghcr.io/yotechmg/docuseal:sha-abc1234
 ```
 
-Run the app under a custom domain over https using docker compose (make sure your DNS points to the server to automatically issue ssl certs with Caddy):
+Run the app with docker compose. The compose file only exposes the app port; use
+your existing reverse proxy (Nginx, Traefik, Cloudflare Tunnel, etc.) for HTTPS:
 
 ```sh
 docker compose pull app
-sudo HOST=your-domain-name.com docker compose up -d
+docker compose up -d
 ```
 
 If the GHCR package is private, log in to the registry on the server first:
