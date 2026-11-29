@@ -20,8 +20,10 @@ module EmbedFraming
     existing = response.headers['Content-Security-Policy'].to_s
     if existing.blank?
       response.headers['Content-Security-Policy'] = directive
-    elsif existing.exclude?('frame-ancestors')
-      response.headers['Content-Security-Policy'] = "#{existing}; #{directive}"
+      return
     end
+
+    cleaned = existing.gsub(/\s*frame-ancestors[^;]*;?/, ' ').squeeze(' ').strip.sub(/;\s*$/, '')
+    response.headers['Content-Security-Policy'] = [cleaned.presence, directive].compact.join('; ')
   end
 end
