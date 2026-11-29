@@ -15,25 +15,9 @@ RSpec.describe 'API Settings' do
     expect(page).to have_field('X-Auth-Token', with: token.sub(token[5..], '*' * token[5..].size))
   end
 
-  it 'reveals API key with correct password' do
-    find('#api_key').click
-
-    within('.modal') do
-      fill_in 'password', with: user.password
-      click_button 'Submit'
-    end
-
-    expect(page).to have_field('X-Auth-Token', with: user.access_token.token)
-  end
-
-  it 'shows error with incorrect password' do
-    find('#api_key').click
-
-    within('.modal') do
-      fill_in 'password', with: 'wrong_password'
-      click_button 'Submit'
-    end
-
-    expect(page).to have_content('Wrong password')
+  it 'allows copying the API key without password confirmation' do
+    expect(page).to have_button('Copy', exact: false)
+    token = user.access_token.token
+    expect(page).to have_css("masked-input[data-token='#{token}']")
   end
 end
