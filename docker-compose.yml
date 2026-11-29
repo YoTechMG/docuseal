@@ -1,6 +1,7 @@
 services:
   app:
-    image: docuseal/docuseal:latest
+    build: .
+    image: yotech/docuseal:casdoor
     ports:
       - "${PORT:-3000}:3000"
     volumes:
