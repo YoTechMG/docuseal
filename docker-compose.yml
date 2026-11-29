@@ -1,5 +1,8 @@
 services:
   app:
+    depends_on:
+      redis:
+        condition: service_healthy
     image: ${DOCUSEAL_IMAGE:-ghcr.io/yotechmg/docuseal:latest}
     ports:
       - "${PORT:-3000}:3000"
@@ -9,6 +12,7 @@ services:
       - FORCE_SSL=${HOST}
       - APP_URL=${APP_URL}
       - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
       - CASDOOR_ENABLED=${CASDOOR_ENABLED}
       - CASDOOR_URL=${CASDOOR_URL}
       - CASDOOR_CLIENT_ID=${CASDOOR_CLIENT_ID}
@@ -19,3 +23,18 @@ services:
       - CASDOOR_AUTO_PROVISION_USERS=${CASDOOR_AUTO_PROVISION_USERS}
       - CASDOOR_DEFAULT_ACCOUNT_ID=${CASDOOR_DEFAULT_ACCOUNT_ID}
       - CASDOOR_DEFAULT_ACCOUNT_NAME=${CASDOOR_DEFAULT_ACCOUNT_NAME}
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  redis_data:

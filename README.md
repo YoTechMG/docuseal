@@ -117,6 +117,14 @@ The compose file expects an existing database: set `DATABASE_URL` to your
 PostgreSQL or MySQL connection string. The bundled PostgreSQL service has been
 removed.
 
+The compose file also runs a Redis service for Sidekiq (background jobs,
+webhooks, emails). The app uses `redis://redis:6379/0` by default; set
+`REDIS_URL` in `.env` to use an external Redis instead.
+
+```env
+REDIS_URL=redis://redis:6379/0
+```
+
 To build the image locally from this repository instead of pulling it:
 
 ```sh
