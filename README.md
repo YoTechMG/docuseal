@@ -79,19 +79,46 @@ By default DocuSeal docker container uses an SQLite database to store data and c
 
 #### Docker Compose
 
-Download docker-compose.yml into your private server:
+Download the compose file into your private server:
 ```sh
-curl https://raw.githubusercontent.com/docusealco/docuseal/master/docker-compose.yml > docker-compose.yml
+curl https://raw.githubusercontent.com/YoTechMG/docuseal/master/docker-compose.yml > docker-compose.yml
+```
+
+The Docker image is built by GitHub Actions (`.github/workflows/docker.yml`)
+and published to the GitHub Container Registry:
+
+- `ghcr.io/yotechmg/docuseal:sha-<commit>` — immutable, recommended for production
+- `ghcr.io/yotechmg/docuseal:latest` — latest build from `master`
+- `ghcr.io/yotechmg/docuseal:<version>` — release tags
+
+Pin the image in the server `.env`:
+
+```env
+DOCUSEAL_IMAGE=ghcr.io/yotechmg/docuseal:sha-abc1234
 ```
 
 Run the app under a custom domain over https using docker compose (make sure your DNS points to the server to automatically issue ssl certs with Caddy):
+
 ```sh
-sudo HOST=your-domain-name.com docker compose up
+docker compose pull app
+sudo HOST=your-domain-name.com docker compose up -d
+```
+
+If the GHCR package is private, log in to the registry on the server first:
+
+```sh
+echo "$GHCR_TOKEN" | docker login ghcr.io -u <github-user> --password-stdin
 ```
 
 The compose file expects an existing database: set `DATABASE_URL` to your
 PostgreSQL or MySQL connection string. The bundled PostgreSQL service has been
 removed.
+
+To build the image locally from this repository instead of pulling it:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.build.yml up --build
+```
 
 ## YoTech Casdoor authentication
 
