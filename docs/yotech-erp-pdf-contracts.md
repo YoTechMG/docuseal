@@ -101,7 +101,7 @@ https://docuseal.yotech.mg/s/<slug>
 
 ## Infra YoSign
 
-- `EMBED_ALLOWED_ORIGINS=https://erp.yotech.mg` (iframe).
+- `EMBED_ALLOWED_ORIGINS=https://yotech.mg` (iframe).
 - Jeton API sur le service ERP uniquement.
 - Option SMS : `send_sms: true` + numéro `+261…`.
 

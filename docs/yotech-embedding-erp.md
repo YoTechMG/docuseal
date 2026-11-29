@@ -3,7 +3,7 @@
 ## 1. Configuration infra (Dokploy)
 
 ```env
-EMBED_ALLOWED_ORIGINS=https://erp.yotech.mg https://staging-erp.yotech.mg
+EMBED_ALLOWED_ORIGINS=https://yotech.mg
 APP_URL=https://docuseal.yotech.mg
 ```
 
