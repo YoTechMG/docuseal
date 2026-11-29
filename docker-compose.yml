@@ -43,7 +43,7 @@ services:
       - TRUSTED_CERTS=${TRUSTED_CERTS:-}
       # Origines exactes du site parent (barre d'adresse), ex. https://yotech.mg https://www.yotech.mg
       # (apex et www sont deux origines distinctes). Espaces ou virgules entre plusieurs URLs.
-      - EMBED_ALLOWED_ORIGINS=${EMBED_ALLOWED_ORIGINS:-}
+      - EMBED_ALLOWED_ORIGINS=${EMBED_ALLOWED_ORIGINS:-https://yotech.mg}
       # CERTS : ajouter une ligne dédiée dans Dokploy uniquement si JSON non vide (sinon cert auto en base)
 
   redis:

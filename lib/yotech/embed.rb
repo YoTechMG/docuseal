@@ -3,6 +3,7 @@
 module Yotech
   module Embed
     ALLOWED_SCRIPT_FILES = %w[form.js builder.js].freeze
+    YOTECH_ERP_ORIGINS = %w[https://yotech.mg].freeze
 
     module_function
 
@@ -15,10 +16,9 @@ module Yotech
     end
 
     def framing_origins
-      @framing_origins ||= ENV.fetch('EMBED_ALLOWED_ORIGINS', '')
-                              .split(/[\s,]+/)
-                              .map(&:strip)
-                              .reject(&:blank?)
+      @framing_origins ||= (
+        ENV.fetch('EMBED_ALLOWED_ORIGINS', '').split(/[\s,]+/) + YOTECH_ERP_ORIGINS
+      ).map(&:strip).reject(&:blank?).uniq
     end
 
     def frame_ancestors_directive
