@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ApplicationMailer < ActionMailer::Base
-  default from: 'DocuSeal <info@docuseal.com>'
+  default from: ENV.fetch('MAILER_FROM', "#{Docuseal.product_name} <noreply@#{Docuseal::HOST}>")
   layout 'mailer'
 
   register_interceptor ActionMailerConfigsInterceptor

@@ -84,7 +84,7 @@ class CasdoorSessionsController < ApplicationController
 
   def after_casdoor_sign_in_path
     redir = session.delete(:casdoor_redir)
-    return console_redirect_index_path(redir:) if redir.present? && redir.start_with?(Docuseal::CONSOLE_URL)
+    return root_path if redir.present? && redir.start_with?(Docuseal::CONSOLE_URL)
     return redir if redir.present? && redir.start_with?('/') && !redir.start_with?('//')
 
     root_path

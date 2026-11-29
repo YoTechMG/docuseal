@@ -5,6 +5,14 @@ module Accounts
 
   module_function
 
+  def ensure_self_linked!(account)
+    return if account.linked_account_account.present?
+
+    AccountLinkedAccount.find_or_create_by!(account_id: account.id, linked_account_id: account.id) do |link|
+      link.account_type = :linked
+    end
+  end
+
   def users_count(account)
     rel = User.where(account_id: account.id).or(
       User.where(account_id: account.account_linked_accounts

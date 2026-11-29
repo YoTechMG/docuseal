@@ -23,6 +23,6 @@ class Ability
     can :manage, McpToken, user_id: user.id
     can :manage, WebhookUrl, account_id: user.account_id
 
-    can :manage, :mcp
+    Docuseal::PREMIUM_ABILITIES.each { |feature| can :manage, feature }
   end
 end

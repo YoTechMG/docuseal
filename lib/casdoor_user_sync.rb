@@ -132,7 +132,10 @@ class CasdoorUserSync
         name: ENV['CASDOOR_DEFAULT_ACCOUNT_NAME'].presence || Casdoor.organization.capitalize,
         timezone: 'UTC',
         locale: 'en-US'
-      ).tap { |account| create_initial_configs(account) }
+      ).tap do |account|
+        Accounts.ensure_self_linked!(account)
+        create_initial_configs(account)
+      end
     end
   end
 
