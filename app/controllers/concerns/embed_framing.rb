@@ -10,7 +10,7 @@ module EmbedFraming
   private
 
   def apply_embed_framing_headers
-    return unless Yotech::Embed.framing_enabled?
+    return unless instance_of?(SubmitFormController) || instance_of?(StartFormController)
 
     directive = Yotech::Embed.frame_ancestors_directive
     return if directive.blank?

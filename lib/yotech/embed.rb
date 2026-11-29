@@ -3,7 +3,7 @@
 module Yotech
   module Embed
     ALLOWED_SCRIPT_FILES = %w[form.js builder.js].freeze
-    YOTECH_ERP_ORIGINS = %w[https://yotech.mg].freeze
+    YOTECH_ERP_ORIGINS = %w[https://yotech.mg https://www.yotech.mg].freeze
 
     module_function
 

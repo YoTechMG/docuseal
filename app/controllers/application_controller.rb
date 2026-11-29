@@ -181,6 +181,13 @@ class ApplicationController < ActionController::Base
       else
         policy.connect_src :self
       end
+      if embeddable_signing_form?
+        policy.frame_ancestors(:self, *Yotech::Embed.framing_origins)
+      end
     end
+  end
+
+  def embeddable_signing_form?
+    instance_of?(SubmitFormController) || instance_of?(StartFormController)
   end
 end
