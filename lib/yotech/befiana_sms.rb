@@ -8,7 +8,7 @@ module Yotech
 
     def status_for(account)
       env_key = ENV['BEFIANA_SMS_API_KEY'].presence || ENV['SMS_API_KEY'].presence
-      account_config = EncryptedConfig.find_by(account:, key: EncryptedConfig::SMS_CONFIGS_KEY)&.value
+      account_config = EncryptedConfig.find_by(account:, key: EncryptedConfig::SMS_CONFIGS_KEY)&.readable_value
       account_key =
         if account_config.is_a?(Hash)
           account_config['api_key'].to_s.strip.presence

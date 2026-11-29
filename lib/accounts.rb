@@ -186,7 +186,8 @@ module Accounts
 
     return if account.blank?
 
-    config = EncryptedConfig.find_by(account:, key: EncryptedConfig::SMS_CONFIGS_KEY)&.value
+    record = EncryptedConfig.find_by(account:, key: EncryptedConfig::SMS_CONFIGS_KEY)
+    config = record&.readable_value
     return unless config.is_a?(Hash)
 
     config['api_key'].to_s.strip.presence

@@ -20,7 +20,7 @@ class EsignSettingsController < ApplicationController
   authorize_resource :encrypted_config, parent: false
 
   def show
-    cert_data = @encrypted_config.value || {}
+    cert_data = @encrypted_config.readable_value || {}
 
     default_pkcs = safe_load_default_pkcs(cert_data)
 
@@ -114,8 +114,14 @@ class EsignSettingsController < ApplicationController
   def provision_esign_certificate
     return if Docuseal::CERTS.present?
 
-    missing = !Accounts::EnsureEsignCertificate.usable?(@encrypted_config.value)
-    return unless missing
+    decrypted = @encrypted_config.readable_value
+    return if Accounts::EnsureEsignCertificate.usable?(decrypted)
+
+    @encrypted_config = Accounts::EnsureEsignCertificate.call(current_account)
+    @esign_certificate_provisioned = true
+  rescue StandardError => e
+    Rollbar.warning(e) if defined?(Rollbar)
+    Rails.logger.warn("[esign] certificate provision failed: #{e.class}: #{e.message}")
 
     @encrypted_config = Accounts::EnsureEsignCertificate.call(current_account)
     @esign_certificate_provisioned = true

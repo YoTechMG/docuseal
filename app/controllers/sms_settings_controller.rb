@@ -44,7 +44,7 @@ class SmsSettingsController < ApplicationController
 
   def sms_configs
     incoming = params.require(:encrypted_config).permit(value: [:api_key]).fetch(:value, {}).to_h
-    merged = (@encrypted_config.value || {}).deep_stringify_keys.dup
+    merged = (@encrypted_config.readable_value || {}).deep_stringify_keys.dup
 
     if incoming['api_key'].present?
       merged.merge!(incoming.compact_blank)

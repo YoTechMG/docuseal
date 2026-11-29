@@ -35,4 +35,14 @@ class EncryptedConfig < ApplicationRecord
   encrypts :value
 
   serialize :value, coder: JSON
+
+  # Decryption can fail after key rotation, DB copy, or corrupted rows — never crash the request.
+  def readable_value
+    value
+  rescue ActiveRecord::Encryption::Errors::Decryption,
+         ActiveRecord::Encryption::Errors::Encoding,
+         JSON::ParserError,
+         TypeError
+    nil
+  end
 end

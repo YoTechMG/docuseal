@@ -29,7 +29,7 @@
         title: 'Clé API par compte',
         subtitle: 'Optionnel si la clé est déjà définie sur le serveur'
       } do %>
-    <% value = @encrypted_config.value || {} %>
+    <% value = @encrypted_config.readable_value || {} %>
     <%= form_for @encrypted_config,
                  url: settings_sms_index_path,
                  method: :post,

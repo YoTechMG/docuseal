@@ -8,7 +8,7 @@ module Accounts
       return if Docuseal::CERTS.present?
 
       config = EncryptedConfig.find_or_initialize_by(account:, key: EncryptedConfig::ESIGN_CERTS_KEY)
-      return config if usable?(config.value)
+      return config if usable?(config.readable_value)
 
       config.value = GenerateCertificate.call(Docuseal.product_name).transform_values(&:to_pem)
       config.save!
