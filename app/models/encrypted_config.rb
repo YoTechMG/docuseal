@@ -54,11 +54,13 @@ class EncryptedConfig < ApplicationRecord
     persisted? && ciphertext_present? && readable_value.nil?
   end
 
+  # save!/update! cannot be used here: dirty tracking deserializes the original
+  # (undecryptable) value and raises before the UPDATE is issued. update_columns
+  # writes the new ciphertext directly, bypassing that read.
   def repair_unreadable_value!(replacement = {})
     return self unless unreadable?
 
-    self.value = replacement
-    save!
+    update_columns(value: replacement)
     self
   end
 end

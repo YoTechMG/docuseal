@@ -8,7 +8,12 @@ services:
     ports:
       - "${PORT:-3000}:3000"
     volumes:
-      - ./docuseal:/data/docuseal
+      # Persistent data: ActiveStorage attachments (signatures, documents),
+      # docuseal.env and a potential SQLite database. A named volume survives
+      # image rebuilds and project directory changes; the previous relative
+      # bind mount (./docuseal) did not. Migrate any existing ./docuseal data
+      # into this volume before deploying (see README).
+      - docuseal_data:/data/docuseal
     environment:
       - FORCE_SSL=${HOST}
       - APP_URL=${APP_URL}
@@ -26,7 +31,13 @@ services:
       - CASDOOR_DEFAULT_ACCOUNT_NAME=${CASDOOR_DEFAULT_ACCOUNT_NAME}
       - BEFIANA_SMS_API_KEY=${BEFIANA_SMS_API_KEY:-}
       - BEFIANA_SMS_URL=${BEFIANA_SMS_URL:-https://api.befiana.cloud/api/sms/v2/messages/}
-      - SECRET_KEY_BASE=${SECRET_KEY_BASE}
+      # SECRET_KEY_BASE is required and must never rotate: it derives the
+      # EncryptedConfig key and prevents config/dotenv.rb from generating a new
+      # random one per build. Keep it stable across every deployment.
+      - SECRET_KEY_BASE=${SECRET_KEY_BASE:?SECRET_KEY_BASE is required}
+      # Optional. If set, it takes precedence over SECRET_KEY_BASE for data
+      # encryption and must never change once rows have been written. Leave it
+      # empty when the existing database was encrypted from SECRET_KEY_BASE only.
       - ENCRYPTION_SECRET=${ENCRYPTION_SECRET:-}
       - TIMESERVER_URL=${TIMESERVER_URL:-}
       - TRUSTED_CERTS=${TRUSTED_CERTS:-}
@@ -45,4 +56,5 @@ services:
     restart: unless-stopped
 
 volumes:
+  docuseal_data:
   redis_data:

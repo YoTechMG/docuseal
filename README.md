@@ -125,6 +125,46 @@ webhooks, emails). The app uses `redis://redis:6379/0` by default; set
 REDIS_URL=redis://redis:6379/0
 ```
 
+### Persistence and encryption keys
+
+The `app` service stores uploaded files (signatures, initials, documents) and
+`docuseal.env` in `/data/docuseal`, mounted as the named volume
+`docuseal_data`. Keep this volume: it is what makes uploads survive image
+rebuilds.
+
+If you previously used the old `./docuseal` bind mount, copy its content into
+the named volume **before** the first deploy with this compose file. Otherwise
+signatures and attachments will appear missing (the database rows remain, the
+files do not):
+
+```sh
+docker volume create <project>_docuseal_data
+docker run --rm \
+  -v "$PWD/docuseal":/from \
+  -v <project>_docuseal_data:/to \
+  alpine sh -c 'cp -a /from/. /to/'
+```
+
+`SECRET_KEY_BASE` is required, and `ENCRYPTION_SECRET` is optional but takes
+precedence when set. They derive the Active Record encryption keys: once data
+has been written, changing either value makes existing `EncryptedConfig` rows
+undecryptable. Set fixed values and never regenerate them.
+
+- If the existing database was encrypted with `SECRET_KEY_BASE` only, leave
+  `ENCRYPTION_SECRET` empty.
+- Do not introduce a new `ENCRYPTION_SECRET` on an existing database. If you
+  must, set it to the SHA-256 of the old `SECRET_KEY_BASE`:
+  `printf %s "$SECRET_KEY_BASE" | sha256sum`.
+- If the previous key was auto-generated in `./docuseal/docuseal.env`, restore
+  that `SECRET_KEY_BASE` value and keep `ENCRYPTION_SECRET` empty.
+
+If encrypted rows were written with an unknown key, repair the affected rows
+once the keys are fixed:
+
+```sh
+docker compose exec app bin/rails yotech:repair_encrypted_configs
+```
+
 ## YoTech Casdoor authentication
 
 This deployment authenticates users exclusively with the YoTech Casdoor

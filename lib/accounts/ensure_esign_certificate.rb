@@ -11,21 +11,13 @@ module Accounts
       return config if usable?(config.readable_value)
 
       pem_hash = fresh_cert_pem_hash
-      if config.unreadable?
-        config.repair_unreadable_value!(pem_hash)
+
+      if config.persisted?
+        # Also covers rows whose ciphertext cannot be decrypted.
+        config.update_columns(value: pem_hash)
       else
         config.value = pem_hash
         config.save!
-      end
-      config
-    rescue StandardError => e
-      Rails.logger.warn("[esign] ensure certificate failed: #{e.class}: #{e.message}")
-      config ||= EncryptedConfig.find_or_initialize_by(account:, key: EncryptedConfig::ESIGN_CERTS_KEY)
-      pem_hash = fresh_cert_pem_hash
-      if config.unreadable?
-        config.repair_unreadable_value!(pem_hash)
-      else
-        config.update!(value: pem_hash)
       end
       config
     end
