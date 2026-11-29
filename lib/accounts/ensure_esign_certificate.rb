@@ -10,14 +10,28 @@ module Accounts
       config = EncryptedConfig.find_or_initialize_by(account:, key: EncryptedConfig::ESIGN_CERTS_KEY)
       return config if usable?(config.readable_value)
 
-      config.value = GenerateCertificate.call(Docuseal.product_name).transform_values(&:to_pem)
-      config.save!
+      pem_hash = fresh_cert_pem_hash
+      if config.unreadable?
+        config.repair_unreadable_value!(pem_hash)
+      else
+        config.value = pem_hash
+        config.save!
+      end
       config
-    rescue OpenSSL::OpenSSLError, TypeError, ArgumentError
+    rescue StandardError => e
+      Rails.logger.warn("[esign] ensure certificate failed: #{e.class}: #{e.message}")
       config ||= EncryptedConfig.find_or_initialize_by(account:, key: EncryptedConfig::ESIGN_CERTS_KEY)
-      config.value = GenerateCertificate.call(Docuseal.product_name).transform_values(&:to_pem)
-      config.save!
+      pem_hash = fresh_cert_pem_hash
+      if config.unreadable?
+        config.repair_unreadable_value!(pem_hash)
+      else
+        config.update!(value: pem_hash)
+      end
       config
+    end
+
+    def fresh_cert_pem_hash
+      GenerateCertificate.call(Docuseal.product_name).transform_values(&:to_pem)
     end
 
     def usable?(value)

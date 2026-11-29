@@ -85,12 +85,16 @@ module Accounts
     []
   end
 
+  def esign_cert_readable(account)
+    EncryptedConfig.find_by(account:, key: EncryptedConfig::ESIGN_CERTS_KEY)&.readable_value
+  end
+
   def load_signing_pkcs(account)
     Accounts::EnsureEsignCertificate.call(account) unless Docuseal::CERTS.present?
 
     cert_data =
       if Docuseal.multitenant?
-        data = EncryptedConfig.find_by(account:, key: EncryptedConfig::ESIGN_CERTS_KEY)&.value
+        data = esign_cert_readable(account)
 
         return Docuseal.default_pkcs if data.blank?
 
@@ -98,9 +102,11 @@ module Accounts
       else
         return Docuseal.default_pkcs if Docuseal::CERTS.present?
 
-        EncryptedConfig.find_by(account:, key: EncryptedConfig::ESIGN_CERTS_KEY)&.value ||
-          EncryptedConfig.find_by(key: EncryptedConfig::ESIGN_CERTS_KEY)&.value
+        esign_cert_readable(account) ||
+          EncryptedConfig.find_by(key: EncryptedConfig::ESIGN_CERTS_KEY)&.readable_value
       end
+
+    raise ArgumentError, 'missing signing certificate' if cert_data.blank?
 
     if (default_cert = cert_data['custom']&.find { |e| e['status'] == 'default' })
       if default_cert['name'] == Docuseal::AATL_CERT_NAME
