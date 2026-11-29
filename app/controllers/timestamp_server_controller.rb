@@ -51,6 +51,7 @@ class TimestampServerController < ApplicationController
     @encrypted_config =
       EncryptedConfig.find_or_initialize_by(account: current_account,
                                             key: EncryptedConfig::TIMESTAMP_SERVER_URL_KEY)
+    @encrypted_config.repair_unreadable_value!('') if @encrypted_config.unreadable?
 
     @encrypted_config.assign_attributes(encrypted_config_params)
   end

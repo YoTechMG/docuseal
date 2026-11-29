@@ -121,22 +121,26 @@
             <%= t('timestamp_server') %>
           </h2>
         </div>
-        <%= form_for encrypted_config, url: timestamp_server_index_path, method: :post, html: { autocomplete: 'off', class: 'space-y-4' } do |f| %>
+        <%= form_tag timestamp_server_index_path, method: :post, autocomplete: 'off', class: 'space-y-4' do %>
           <div class="form-control">
-            <%= f.label :value, class: 'label' do %>
+            <label class="label" for="timestamp_server_url">
               <span class="flex items-center space-x-1">
-                <span>
-                  <%= t('timeserver_url') %>
-                </span>
+                <span><%= t('timeserver_url') %></span>
                 <span class="tooltip hidden md:flex" data-tip="<%= t('url_of_the_trusted_rfc_3161_timeserver_to_be_used_to_generate_timestamp_signatures') %>">
                   <%= svg_icon('info_circle', class: 'w-4 h-4') %>
                 </span>
               </span>
-            <% end %>
-            <%= f.url_field :value, value: timeserver_url, autocomplete: 'off', class: 'base-input', placeholder: "URL (#{t('optional')})" %>
+            </label>
+            <input id="timestamp_server_url"
+                   type="url"
+                   name="encrypted_config[value]"
+                   value="<%= timeserver_url %>"
+                   autocomplete="off"
+                   class="base-input"
+                   placeholder="URL (<%= t('optional') %>)" />
           </div>
           <div class="form-control pt-2">
-            <%= f.button button_title(title: t('save'), disabled_with: t('updating')), class: 'base-button' %>
+            <button type="submit" class="base-button"><%= t('save') %></button>
           </div>
         <% end %>
       </div>

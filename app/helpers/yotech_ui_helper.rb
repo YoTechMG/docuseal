@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module YotechUiHelper
-  module_function
-
   def yotech_btn_primary(extra = nil)
     [
       'inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl font-semibold',
