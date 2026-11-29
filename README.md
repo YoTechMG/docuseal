@@ -79,6 +79,8 @@ By default DocuSeal docker container uses an SQLite database to store data and c
 
 #### Docker Compose
 
+[![Build Docker image](https://github.com/YoTechMG/docuseal/actions/workflows/docker.yml/badge.svg)](https://github.com/YoTechMG/docuseal/actions/workflows/docker.yml)
+
 Download the compose file into your private server:
 ```sh
 curl https://raw.githubusercontent.com/YoTechMG/docuseal/master/docker-compose.yml > docker-compose.yml
