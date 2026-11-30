@@ -44,10 +44,14 @@ module Docuseal
   }.freeze
 
   # YoTech self-hosted: former DocuSeal Pro / Console license gates are always on.
+  # `event_log_download` is intentionally left out: it is backed by Pro-only code.
+  # The open-source views render `submissions/_download_event_log`, which is not
+  # shipped here, so granting the ability makes any submission with a completed
+  # signer fail with a 500 (Missing partial submissions/_download_event_log).
   PREMIUM_ABILITIES = %i[
     countless bulk_send sms_verification personalization_advanced email_reminders saml_sso
     tenants tenants_test download_users custom_logo reply_to cfr disable_decline delegate_form
-    resend_all event_log_download mcp
+    resend_all mcp
   ].freeze
 
   module_function
