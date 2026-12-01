@@ -31,9 +31,12 @@
 
         <% if @encrypted_config.persisted? %>
           <div class="pt-3 border-t border-base-300">
-            <%= button_to 'Supprimer la clé enregistrée', settings_sms_path, method: :delete,
+            <%= button_to settings_sms_path,
+                          method: :delete,
                           class: 'link text-sm',
-                          data: { turbo_confirm: 'Supprimer la clé API enregistrée ?' } %>
+                          data: { turbo_confirm: 'Supprimer la clé API enregistrée ?' } do %>
+              Supprimer la clé enregistrée
+            <% end %>
           </div>
         <% end %>
       </div>
