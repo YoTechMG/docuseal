@@ -189,6 +189,30 @@ Register `<APP_URL>/casdoor/callback` as the redirect URL of the Casdoor
 application. On the first Casdoor login, if no DocuSeal user exists yet, an
 account and its first administrator are created automatically.
 
+## SMS Befiana
+
+Invitation SMS is sent through the Befiana SMS API v2. The key can be entered in
+**Settings → SMS Befiana** (stored encrypted in `EncryptedConfig`, per account),
+or supplied through the server environment as a fallback. The stored key takes
+precedence over the environment variable:
+
+```env
+BEFIANA_SMS_API_KEY=bf_sms_xxxxxxxx.xxxxxxxxxxxxxxxx
+# Optional, defaults to https://api.befiana.cloud/api/sms/v2/messages/
+BEFIANA_SMS_URL=https://api.befiana.cloud/api/sms/v2/messages/
+```
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `BEFIANA_SMS_API_KEY` | no | Fallback key with the `sms.send` capability, used when none is saved in Settings → SMS Befiana |
+| `BEFIANA_SMS_URL` | no | Messages endpoint; override only for a proxy or a sandbox |
+
+Phone numbers are normalized to E.164: `+261…`, `00261…`, `261…` and local
+Malagasy `0XXXXXXXXX` forms are all accepted. The default sender name configured
+on the Befiana organization is used. Credits and delivery status are visible in
+BEFIANA Cloud; sent messages are recorded in the submission events as
+`send_sms` (and failures as `fail_sms`).
+
 ## YoSign embedding (ERP, portail)
 
 Self-hosted instances serve real embed scripts at `/js/form.js` and

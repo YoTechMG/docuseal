@@ -15,7 +15,7 @@ class SendSubmitterInvitationSmsJob
     return unless Accounts.can_send_sms?(submitter.account)
 
     locale = submitter.account.locale
-    I18n.with_locale(locale) do
+    result = I18n.with_locale(locale) do
       template_key =
         if submitter.viewer?
           :submitter_invitation_sms_body_view
@@ -26,10 +26,19 @@ class SendSubmitterInvitationSmsJob
       message = ReplaceEmailVariables.call(I18n.t(template_key), submitter:, tracking_event_type: 'click_sms')
       api_key = Accounts.sms_api_key(submitter.account)
 
-      SendSms.call(phone: submitter.phone, message:, api_key:)
+      SendSms.call(phone: submitter.phone, message:, api_key:, idempotency_key: params['idempotency_key'])
     end
 
-    SubmissionEvent.create!(submitter:, event_type: 'send_sms', data: { provider: 'befiana' })
+    sms = result[:data].is_a?(Hash) ? result[:data] : {}
+
+    SubmissionEvent.create!(submitter:, event_type: 'send_sms',
+                            data: {
+                              provider: 'befiana',
+                              message_id: sms['id'],
+                              status: sms['status'],
+                              segments: sms['segments'],
+                              sender_name: sms['sender_name']
+                            }.compact)
 
     submitter.sent_at ||= Time.current
     submitter.save!

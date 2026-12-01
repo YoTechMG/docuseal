@@ -1,0 +1,74 @@
+<% content_for(:native_title, 'SMS Befiana') if turbo_native_app? %>
+<div class="flex flex-wrap space-y-4 md:flex-nowrap md:space-y-0 md:space-x-10">
+  <%= render 'shared/settings_nav' %>
+  <div class="flex-grow max-w-xl mx-auto min-w-0">
+    <h1 class="text-3xl md:text-4xl font-bold mb-4">SMS Befiana</h1>
+    <p class="text-base text-base-content/80 mb-4">
+      Renseignez la clé API Befiana de cet espace de travail. Elle est stockée chiffrée en base.
+    </p>
+
+    <div class="card bg-base-200 mb-4">
+      <div class="card-body p-6 space-y-4">
+        <%= render 'befiana_sms/connection', status: @befiana_status %>
+
+        <%= form_with url: settings_sms_path, method: :post, html: { autocomplete: 'off', class: 'space-y-3' } do |f| %>
+          <div class="form-control">
+            <%= f.label :api_key, 'Clé API Befiana', class: 'label' %>
+            <%= f.password_field 'encrypted_config[api_key]',
+                                 placeholder: @befiana_status.api_key_masked.present? ? "#{@befiana_status.api_key_masked} (nouvelle clé)" : 'bf_sms_…',
+                                 class: 'base-input font-mono !h-10',
+                                 autocomplete: 'new-password',
+                                 required: true %>
+            <p class="text-xs text-base-content/60 mt-1">
+              Commence par <code>bf_sms_</code>. La clé enregistrée ici est prioritaire sur la variable serveur.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <%= f.submit 'Enregistrer la clé', class: 'base-button' %>
+          </div>
+        <% end %>
+
+        <% if @encrypted_config.persisted? %>
+          <div class="pt-3 border-t border-base-300">
+            <%= button_to 'Supprimer la clé enregistrée', settings_sms_path, method: :delete,
+                          class: 'link text-sm',
+                          data: { turbo_confirm: 'Supprimer la clé API enregistrée ?' } %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="card bg-base-200">
+      <div class="card-body p-6 text-sm text-base-content/80">
+        <p class="font-medium mb-2">Utilisation</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Sans clé enregistrée ici, la variable serveur <code>BEFIANA_SMS_API_KEY</code> est utilisée.</li>
+          <li>La suppression de la clé enregistrée réactive la variable serveur si elle est définie.</li>
+          <li>Cocher « SMS Befiana » à l’envoi d’une soumission (téléphone requis).</li>
+        </ul>
+
+        <dl class="text-sm space-y-2 mt-4">
+          <div>
+            <dt class="text-base-content/60">Endpoint API</dt>
+            <dd class="font-mono text-xs break-all"><%= SendSms::BEFIANA_URL %></dd>
+          </div>
+          <div>
+            <dt class="text-base-content/60">Variables serveur (repli)</dt>
+            <dd class="font-mono text-xs space-y-1">
+              <div><code>BEFIANA_SMS_API_KEY</code></div>
+              <div><code>BEFIANA_SMS_URL</code> (optionnel)</div>
+            </dd>
+          </div>
+        </dl>
+
+        <% unless @befiana_status.ready %>
+          <p class="mt-4 text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            Aucune clé active : saisissez une clé ci-dessus ou ajoutez
+            <code>BEFIANA_SMS_API_KEY</code> sur Dokploy puis redéployez.
+          </p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

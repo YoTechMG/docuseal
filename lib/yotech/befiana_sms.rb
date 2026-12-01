@@ -2,17 +2,18 @@
 
 module Yotech
   module BefianaSms
-    Status = Data.define(:ready, :api_key_masked, :endpoint_url)
+    Status = Data.define(:ready, :api_key_masked, :endpoint_url, :source)
 
     module_function
 
-    def status_for(_account = nil)
-      key = ENV['BEFIANA_SMS_API_KEY'].presence || ENV['SMS_API_KEY'].presence
+    def status_for(account = nil)
+      key = Accounts.sms_api_key(account)
 
       Status.new(
         ready: key.present?,
         api_key_masked: mask_key(key),
-        endpoint_url: SendSms::BEFIANA_URL
+        endpoint_url: SendSms::BEFIANA_URL,
+        source: Accounts.sms_api_key_source(account)
       )
     end
 

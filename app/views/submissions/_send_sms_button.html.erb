@@ -3,13 +3,13 @@
     <div class="mt-2 mb-1">
       <% if Accounts.can_send_sms?(submitter.account) %>
         <%= button_to submitter.sent_at? ? 'Renvoyer le SMS' : 'Envoyer par SMS (Befiana)',
-                      submitter_send_sms_index_path(submitter),
+                      submitter_send_sms_path(submitter),
                       method: :post,
                       class: yotech_btn_primary('!w-full !text-sm !py-2.5 !rounded-xl'),
                       disabled_with: 'Envoi…' %>
       <% else %>
         <%= link_to 'Configurer Befiana',
-                    settings_sms_index_path,
+                    settings_sms_path,
                     class: yotech_btn_secondary('!w-full !text-sm !py-2.5 !rounded-xl text-center') %>
       <% end %>
     </div>

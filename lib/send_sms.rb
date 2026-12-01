@@ -4,34 +4,37 @@ module SendSms
   BEFIANA_URL = ENV.fetch('BEFIANA_SMS_URL', 'https://api.befiana.cloud/api/sms/v2/messages/')
   MAX_MESSAGE_BYTES = 120
   V2_MAX_TEXT_BYTES = 320
+  MADAGASCAR_COUNTRY_CODE = '261'
 
   Error = Class.new(StandardError)
 
   module_function
 
-  def call(phone:, message:, api_key:)
+  def call(phone:, message:, api_key:, idempotency_key: nil)
     key = api_key.to_s.strip
     raise Error, 'SMS API key is not configured' if key.blank?
 
     normalized = normalize_phone(phone)
+    raise Error, 'Phone number is blank' if normalized.blank?
+
     body = truncate_message(message.to_s)
-    response = post_message(normalized, body, key)
+    response = post_message(normalized, body, key, idempotency_key:)
 
-    return { status: response.status, body: response.body } if response.success?
+    return build_result(response) if response.success?
 
-    raise Error, "Befiana SMS failed (#{response.status}): #{response.body.to_s.truncate(200)}"
+    raise Error, "Befiana SMS failed (#{response.status}): #{error_message(response)}"
   end
 
   def v2_api?
     BEFIANA_URL.include?('/sms/v2')
   end
 
-  def post_message(phone, text, api_key)
+  def post_message(phone, text, api_key, idempotency_key: nil)
     Faraday.post(BEFIANA_URL) do |req|
       req.headers['Content-Type'] = 'application/json'
       if v2_api?
         req.headers['Authorization'] = bearer(api_key)
-        req.headers['Idempotency-Key'] = SecureRandom.uuid
+        req.headers['Idempotency-Key'] = idempotency_key.presence || SecureRandom.uuid
         req.body = { to: phone, text: }.to_json
       else
         req.headers['Authorization'] = api_key
@@ -44,12 +47,26 @@ module SendSms
     api_key.start_with?('Bearer ', 'bearer ') ? api_key : "Bearer #{api_key}"
   end
 
+  # Accepts international (+261…, 00261…, 261…) and local Malagasy (0XXXXXXXXX)
+  # numbers and returns the E.164 form required by the Befiana v2 API.
   def normalize_phone(phone)
     digits = phone.to_s.gsub(/[^\d+]/, '')
-    return digits if digits.start_with?('+')
 
-    digits = digits.sub(/\A0+/, '')
-    "+#{digits}"
+    return nil if digits.blank?
+
+    return "+#{digits.delete_prefix('+')}" if digits.start_with?('+')
+
+    digits = digits.delete_prefix('00') if digits.start_with?('00')
+
+    return "+#{digits}" if digits.start_with?(MADAGASCAR_COUNTRY_CODE) && digits.length >= 11
+
+    if digits.length == 10 && digits.start_with?('0')
+      "+#{MADAGASCAR_COUNTRY_CODE}#{digits[1..]}"
+    elsif digits.length == 9
+      "+#{MADAGASCAR_COUNTRY_CODE}#{digits}"
+    else
+      "+#{digits}"
+    end
   end
 
   def truncate_message(message)
@@ -57,5 +74,32 @@ module SendSms
     return message if message.bytesize <= limit
 
     message.byteslice(0, limit).scrub
+  end
+
+  def build_result(response)
+    data = parse_body(response.body)
+
+    { status: response.status, body: response.body, data: }
+  end
+
+  def error_message(response)
+    data = parse_body(response.body)
+    error = data['error'] if data.is_a?(Hash)
+
+    return response.body.to_s.truncate(200) unless error.is_a?(Hash)
+
+    [
+      error['code'],
+      error['message'],
+      error['details'].is_a?(Hash) ? error['details'].to_json : nil
+    ].compact_blank.join(' — ').truncate(300)
+  end
+
+  def parse_body(body)
+    return {} if body.blank?
+
+    JSON.parse(body)
+  rescue JSON::ParserError
+    { 'raw' => body.to_s.truncate(300) }
   end
 end

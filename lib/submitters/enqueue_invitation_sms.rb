@@ -4,11 +4,15 @@ module Submitters
   module EnqueueInvitationSms
     module_function
 
-    def call(submitter_id, perform_in: nil)
+    def call(submitter_id, perform_in: nil, idempotency_key: nil)
+      # Generated once per enqueue so Sidekiq retries replay the same Befiana
+      # request instead of sending a duplicate SMS.
+      args = { 'submitter_id' => submitter_id, 'idempotency_key' => idempotency_key.presence || SecureRandom.uuid }
+
       if perform_in
-        SendSubmitterInvitationSmsJob.perform_in(perform_in, 'submitter_id' => submitter_id)
+        SendSubmitterInvitationSmsJob.perform_in(perform_in, args)
       else
-        SendSubmitterInvitationSmsJob.perform_async('submitter_id' => submitter_id)
+        SendSubmitterInvitationSmsJob.perform_async(args)
       end
       true
     rescue NameError => e
