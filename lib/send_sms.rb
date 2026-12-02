@@ -3,17 +3,22 @@
 module SendSms
   module_function
 
-  # Befiana v2 exige un slash final sur /api/sms/v2/messages/.
-  # Sans ce slash, l'API répond 404 not_found et aucun SMS n'est envoyé.
+  BEFIANA_MESSAGES_URL = 'https://api.befiana.cloud/api/sms/v2/messages/'
+
+  # L'API Befiana v2 n'expose que la collection /api/sms/v2/messages/ sur son
+  # hôte officiel. Une URL avec un autre chemin, un slash manquant ou un slash
+  # doublé répond 404 not_found et aucun SMS n'est envoyé. On force donc l'URL
+  # canonique dès qu'il s'agit de l'hôte api.befiana.cloud ; les proxies ou
+  # sandboxes sur un autre hôte restent inchangés.
   def normalize_endpoint(value)
     url = value.to_s.strip
-    return url if url.empty?
-    return "#{url}/" if url.match?(%r{/api/sms/v2/messages\z})
+    return BEFIANA_MESSAGES_URL if url.empty?
+    return BEFIANA_MESSAGES_URL if url.include?('api.befiana.cloud')
 
     url
   end
 
-  BEFIANA_URL = normalize_endpoint(ENV.fetch('BEFIANA_SMS_URL', 'https://api.befiana.cloud/api/sms/v2/messages/'))
+  BEFIANA_URL = normalize_endpoint(ENV.fetch('BEFIANA_SMS_URL', BEFIANA_MESSAGES_URL))
   MAX_MESSAGE_BYTES = 120
   V2_MAX_TEXT_BYTES = 320
   MADAGASCAR_COUNTRY_CODE = '261'
