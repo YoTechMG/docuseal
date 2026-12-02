@@ -5,6 +5,21 @@ RSpec.describe SendSms do
   let(:phone) { '+261376872782' }
   let(:message) { 'Bonjour, signez votre document.' }
 
+  describe '.normalize_endpoint' do
+    it 'adds the trailing slash required by the Befiana v2 messages endpoint' do
+      expect(described_class.normalize_endpoint('https://api.befiana.cloud/api/sms/v2/messages'))
+        .to eq('https://api.befiana.cloud/api/sms/v2/messages/')
+      expect(described_class.normalize_endpoint('https://api.befiana.cloud/api/sms/v2/messages/'))
+        .to eq('https://api.befiana.cloud/api/sms/v2/messages/')
+    end
+
+    it 'keeps custom proxy or sandbox URLs unchanged' do
+      expect(described_class.normalize_endpoint('https://proxy.example/send'))
+        .to eq('https://proxy.example/send')
+      expect(described_class.normalize_endpoint('')).to eq('')
+    end
+  end
+
   describe '.normalize_phone' do
     it 'keeps international numbers' do
       expect(described_class.normalize_phone('+261 37 687 2782')).to eq('+261376872782')
